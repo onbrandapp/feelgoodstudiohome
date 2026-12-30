@@ -313,13 +313,30 @@ export function InquiryForm({ onToast }: InquiryFormProps) {
                           type="button"
                           onClick={() => setProjectType(type)}
                           aria-pressed={isSelected}
-                          className={`px-2.5 py-1 text-[11.5px] font-sans border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF] ${
+                          style={
                             isSelected
-                              ? 'bg-[#0F1116] text-white border-[#0F1116]'
-                              : 'bg-white text-[#0F1116]/75 border-[#E5E7EB] hover:border-[#0F1116]/40 hover:text-[#0F1116]'
+                              ? {
+                                  backgroundColor: '#0F1116',
+                                  color: '#FFFFFF',
+                                  borderColor: '#0F1116',
+                                }
+                              : undefined
+                          }
+                          className={`group px-2.5 py-1 text-[11.5px] font-sans border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF] ${
+                            isSelected
+                              ? 'bg-[#0F1116] text-[#FFFFFF] border-[#0F1116] font-medium'
+                              : 'bg-white border-[#E5E7EB] hover:border-[#0F1116]/40'
                           }`}
                         >
-                          {type}
+                          <span
+                            className={
+                              isSelected
+                                ? 'text-[#FFFFFF]'
+                                : 'text-[#0F1116]/75 group-hover:text-[#0F1116]'
+                            }
+                          >
+                            {type}
+                          </span>
                         </button>
                       )
                     })}
@@ -339,13 +356,21 @@ export function InquiryForm({ onToast }: InquiryFormProps) {
                           type="button"
                           onClick={() => setTimeline(option)}
                           aria-pressed={isSelected}
-                          className={`px-2.5 py-1 text-[11.5px] font-sans border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF] ${
+                          className={`group px-2.5 py-1 text-[11.5px] font-sans border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF] ${
                             isSelected
                               ? 'bg-[#FFEA00] text-[#0F1116] border-[#0F1116] font-medium'
-                              : 'bg-white text-[#0F1116]/75 border-[#E5E7EB] hover:border-[#0F1116]/40 hover:text-[#0F1116]'
+                              : 'bg-white border-[#E5E7EB] hover:border-[#0F1116]/40'
                           }`}
                         >
-                          {option}
+                          <span
+                            className={
+                              isSelected
+                                ? 'text-[#0F1116]'
+                                : 'text-[#0F1116]/75 group-hover:text-[#0F1116]'
+                            }
+                          >
+                            {option}
+                          </span>
                         </button>
                       )
                     })}
@@ -383,11 +408,12 @@ export function InquiryForm({ onToast }: InquiryFormProps) {
                     <div className="flex flex-wrap gap-2">
                       <a
                         href={buildMailtoHref()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0F1116] text-white font-sans text-[11.5px] font-medium hover:bg-[#0F1116]/85 transition-colors focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
+                        style={{ backgroundColor: '#0F1116', color: '#FFFFFF' }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0F1116] text-[#FFFFFF] font-sans text-[11.5px] font-medium hover:bg-[#0F1116]/85 transition-colors focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
                       >
-                        <Mail size={13} strokeWidth={1.75} aria-hidden="true" />
-                        <span>Open in Mail App</span>
-                        <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" />
+                        <Mail size={13} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
+                        <span className="text-[#FFFFFF]">Open in Mail App</span>
+                        <ArrowUpRight size={12} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
                       </a>
                       <button
                         type="button"
@@ -405,10 +431,13 @@ export function InquiryForm({ onToast }: InquiryFormProps) {
                   <button
                     type="submit"
                     disabled={submitState === 'submitting'}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#0F1116] text-white font-serif italic font-medium text-[14px] hover:bg-[#0F1116]/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00AEFF]"
+                    style={{ backgroundColor: '#0F1116', color: '#FFFFFF' }}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#0F1116] text-[#FFFFFF] font-serif italic font-medium text-[14px] hover:bg-[#0F1116]/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00AEFF]"
                   >
-                    <Send size={13} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{submitState === 'submitting' ? 'Sending…' : 'Send Brief'}</span>
+                    <Send size={13} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
+                    <span className="text-[#FFFFFF]">
+                      {submitState === 'submitting' ? 'Sending…' : 'Send Brief'}
+                    </span>
                   </button>
                   <span className="font-sans text-[11px] text-[#0F1116]/45">
                     Replies in 1–2 days

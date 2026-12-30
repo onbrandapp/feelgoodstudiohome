@@ -972,7 +972,7 @@ export function ProjectDetailSection({
               </AnimatePresence>
             </div>
 
-            <div className="flex-1 min-w-0 bg-[#58595B] flex flex-col">
+            <div className="flex-1 min-w-0 bg-[#58595B] text-[#FFFFFF] flex flex-col">
               <div className="relative group/slider">
                 <div
                   ref={trackRef}

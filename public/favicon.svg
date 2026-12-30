@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fg-smile" x1="10" y1="44" x2="54" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00AEFF" />
+      <stop offset="47%" stop-color="#00AEFF" />
+      <stop offset="53%" stop-color="#FFEA00" />
+      <stop offset="100%" stop-color="#FFEA00" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#FFFFFF" />
+  <ellipse cx="22.5" cy="25.5" rx="8.2" ry="10.2" stroke="#0F1116" stroke-width="4.4" />
+  <ellipse cx="41.5" cy="25.5" rx="8.2" ry="10.2" stroke="#0F1116" stroke-width="4.4" />
+  <path
+    d="M11 40.5C21.5 52.5 42.5 52.5 53 40.5C43.2 47.8 20.8 47.8 11 40.5Z"
+    fill="url(#fg-smile)"
+  />
+</svg>

@@ -28,12 +28,39 @@
   }
 }
 
+@keyframes fg-touch-hint-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+
+.fg-touch-affordance {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fg-touch-affordance {
+    display: inline-flex;
+    animation: fg-touch-hint-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .fg-touch-affordance {
+    animation: none;
   }
 }
 

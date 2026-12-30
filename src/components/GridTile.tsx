@@ -1,9 +1,11 @@
 import { memo, useEffect, useState, type FocusEvent, type PointerEvent } from 'react'
 import { motion } from 'framer-motion'
 import { PLACEHOLDER_ICON_SRC, type GridTileItem } from '../data/gridData'
+import { preloadDrawerChunk, preloadProjectAssets } from '../utils/preload'
 
 interface GridTileProps {
   tile: GridTileItem
+  isAboveFold: boolean
   isBlurredProject: boolean
   isActiveProject: boolean
   isAboutOpen: boolean
@@ -21,6 +23,7 @@ function isFinePointer(e: PointerEvent<HTMLElement>): boolean {
 
 export const GridTile = memo(function GridTile({
   tile,
+  isAboveFold,
   isBlurredProject,
   isActiveProject,
   isAboutOpen,
@@ -56,6 +59,7 @@ export const GridTile = memo(function GridTile({
 
   if (tile.type === 'letter') {
     const handlePointerEnter = (e: PointerEvent<HTMLButtonElement>) => {
+      preloadDrawerChunk()
       if (isFinePointer(e)) setIsLetterHovered(true)
     }
 
@@ -64,6 +68,7 @@ export const GridTile = memo(function GridTile({
     }
 
     const handleFocus = (e: FocusEvent<HTMLButtonElement>) => {
+      preloadDrawerChunk()
       if (e.currentTarget.matches(':focus-visible')) {
         setIsLetterHovered(true)
       }
@@ -122,6 +127,15 @@ export const GridTile = memo(function GridTile({
             {tile.hoverLabel}
           </motion.div>
         </div>
+
+        {tile.id === 'letter-f' ? (
+          <span
+            aria-hidden="true"
+            className="fg-touch-affordance pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 items-center gap-1 bg-[#FFEA00] text-[#0F1116] font-sans font-bold text-[10px] tracking-[0.04em] px-2 py-0.5 rounded-[2px] leading-tight"
+          >
+            {tile.hoverLabel}
+          </span>
+        ) : null}
       </button>
     )
   }
@@ -155,6 +169,7 @@ export const GridTile = memo(function GridTile({
 
   // Normal project image tile: blur siblings only, no scale/opacity/overlay
   const handleProjectEnter = (e: PointerEvent<HTMLButtonElement>) => {
+    preloadProjectAssets(tile)
     if (isFinePointer(e)) onProjectHoverStart(tile.id)
   }
 
@@ -162,11 +177,18 @@ export const GridTile = memo(function GridTile({
     if (isFinePointer(e)) onProjectHoverEnd(tile.id)
   }
 
+  const handleProjectFocus = () => {
+    preloadProjectAssets(tile)
+  }
+
+  const sizes = tile.imageSizes ?? '(min-width: 1024px) 16vw, (min-width: 768px) 26vw, 40vw'
+
   return (
     <button
       type="button"
       onPointerEnter={handleProjectEnter}
       onPointerLeave={handleProjectLeave}
+      onFocus={handleProjectFocus}
       onClick={(e) => onSelectProject(tile.id, e.currentTarget)}
       aria-label={`View ${tile.title}`}
       aria-expanded={false}
@@ -175,15 +197,22 @@ export const GridTile = memo(function GridTile({
       <div
         className={`${tile.imageSizeClass} flex items-center justify-center pointer-events-none`}
       >
-        <img
-          src={tile.imageSrc}
-          alt={tile.imageAlt}
-          draggable={false}
-          style={{
-            filter: isBlurredProject ? 'blur(6px)' : 'blur(0px)',
-          }}
-          className="w-full h-full max-w-full max-h-full object-contain select-none transition-[filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[filter]"
-        />
+        <picture className="w-full h-full flex items-center justify-center">
+          <source type="image/avif" srcSet={tile.imageAvifSrcSet} sizes={sizes} />
+          <source type="image/webp" srcSet={tile.imageWebpSrcSet} sizes={sizes} />
+          <img
+            src={tile.imageSrc}
+            alt={tile.imageAlt}
+            draggable={false}
+            loading={isAboveFold ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={isAboveFold ? 'high' : 'auto'}
+            style={{
+              filter: isBlurredProject ? 'blur(6px)' : 'blur(0px)',
+            }}
+            className="w-full h-full max-w-full max-h-full object-contain select-none transition-[filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[filter]"
+          />
+        </picture>
       </div>
     </button>
   )

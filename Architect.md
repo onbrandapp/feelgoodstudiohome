@@ -4,7 +4,7 @@ This document describes the technical architecture, state model, component respo
 
 ## 1. Architectural Principles & Overview
 
-- **Zero-Backend Static SPA**: Pure client-side React 19 + TypeScript application bundled by Vite 6 into static assets served from Vercel's edge CDN. No runtime API server, database, or client-side router is required today.
+- **Static SPA + Inquiry Function**: Client-side React 19 + TypeScript application bundled by Vite 6 into code-split static assets served from Vercel's edge CDN, paired with a single Node.js Fluid Compute Vercel Function (`api/inquiry.ts`) for optional Resend email delivery and Vercel Custom Metrics. Clean SPA URLs (`/about`, `/projects/<slug>`) sync via `history.pushState`/`popstate` and `vercel.json` rewrites.
 - **Single Typed Content Source**: Every piece of editorial content—drawer copy, quick-action links, grid ordering, project themes, role metadata, and slide decks—is authored in one strongly typed module: [`src/data/gridData.ts`](src/data/gridData.ts) (828 lines).
 - **Swiss Editorial Grid + Restrained Physics**: Hairline structural dividers are produced cleanly via CSS Grid `gap-px` over a `#E5E7EB` surface rather than overlapping per-cell borders, paired with calibrated Framer Motion spring physics and fine-pointer guards so desktop feels tactile without breaking touch ergonomics.
 
@@ -61,7 +61,7 @@ All application state lives in `App.tsx` with unidirectional prop flow—no exte
 ### `src/data/gridData.ts` (828 lines)
 - Defines a discriminated union `GridTileItem = LetterTileItem | ProjectTileItem | PlaceholderTileItem`.
   - Current `GRID_TILES` holds **20 tiles**: 8 `letter` tiles (`F`, `E`, `E`, `L`, `G`, `O`, `O`, `D`) and 12 `project` tiles.
-  - `placeholder` tiles remain supported (referencing `PLACEHOLDER_ICON_SRC = '/Project%20Holder.svg'`) for future grid expansion.
+  - `placeholder` tiles remain supported (referencing `PLACEHOLDER_ICON_SRC = '/project-holder.svg'`) for future grid expansion.
 - `ProjectRoleIcon` enumerates 32 icon keys; `ProjectRoleItem` accepts `label`, optional `subtitle`, `icon`, and optional `href` (currently unused in rendering—noted in `Roadmap.md`).
 - `ProjectSlide` supports `kind?: 'image' | 'video'`, `poster`, and `format?: SlideFormat` (`'standard' | 'hd' | 'classic' | 'widescreen' | 'ultrawide'`). Across the 12 projects there are **62 slides** (61 WebP stills + 1 MP4 reel with poster).
 - `StudioFooterLink` types `icon: 'email' | 'youtube' | 'x' | 'tiktok'` plus `external?: boolean`.
@@ -110,10 +110,10 @@ All application state lives in `App.tsx` with unidirectional prop flow—no exte
 
 - **TypeScript**: Split project references ([`tsconfig.json`](tsconfig.json) → [`tsconfig.app.json`](tsconfig.app.json) and [`tsconfig.node.json`](tsconfig.node.json)) enforcing `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `noFallthroughCasesInSwitch: true`, and `noUncheckedSideEffectImports: true`.
 - **Vite Build**: `npm run build` runs `tsc -b && vite build`, emitting a single-chunk SPA bundle into `dist/` (currently ~420 KB JS / ~130 KB gzip, ~28.8 KB CSS / ~6.4 KB gzip, `index.html` ~0.94 KB).
-- **Static Media (`public/`)**: Total footprint is **~26 MB**:
-  - 12 root PNG tile emblems totaling **~5.4 MiB** (`5,686,866` bytes; largest: `Aura-Stylist.png` 2.2 MB, `Forma.png` 1.1 MB, `The Colosseum .png` 589 KB) + `Project Holder.svg` (6 KB).
-  - 64 files under `public/projects/` (62 referenced slides + 1 `reel-poster.webp` + 1 unreferenced `aura-stylist/5.webp`), dominated by `lostempires/reel.mp4` (**14 MB**) and `mind2canvas/` WebP assets (**2.6 MB**).
-- **Hosting & CI/CD**: Connected directly to GitHub (`onbrandapp/feelgoodstudiohome`, branch `main`) on Vercel (`feelgoodstudiohome`, `vite` framework preset). Pushes to `main` trigger production builds automatically; `dist/` and `node_modules/` are excluded via `.gitignore`.
+- **Static Media (`public/` + Vercel Blob)**:
+  - Optimized responsive emblems under `public/emblems/` (AVIF + WebP `srcSet` sizes; **91–95%** smaller than the original ~5.4 MiB PNGs) + `project-holder.svg` (6 KB) + `transparent.png` (retained for OG/JSON-LD logo).
+  - 63 local WebP slide/poster assets under `public/projects/`; the 14 MB `lostempires/reel.mp4` showcase reel is offloaded to **Vercel Blob** (`public` store `feelgoodstudio-media`).
+- **Hosting, Routing & Observability**: Connected directly to GitHub (`onbrandapp/feelgoodstudiohome`, branch `main`) on Vercel (`feelgoodstudiohome`, `vite` preset, primary URL `https://feelgoodstudio-hq.vercel.app`). `vercel.json` configures immutable caching on `/emblems/*` and `/projects/*` plus SPA fallback rewrites excluding `/api/*`. SSO Deployment Protection is scoped to `preview` deployments only, and `@vercel/analytics` + `@vercel/speed-insights` are enabled.
 
 ## 7. Accessibility & Current Architectural Trade-offs
 

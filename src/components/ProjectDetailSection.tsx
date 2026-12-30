@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { track } from '@vercel/analytics'
 import {
   Activity,
   Anchor,
+  ArrowUpRight,
   Award,
   BookOpen,
   Box,
@@ -23,6 +25,7 @@ import {
   Landmark,
   Layers,
   LayoutGrid,
+  Maximize2,
   Moon,
   Palette,
   Pause,
@@ -40,6 +43,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import { EASE_OUT_EXPO } from '../constants/motion'
 import type {
   ProjectRoleIcon,
   ProjectRoleItem,
@@ -47,17 +51,19 @@ import type {
   ProjectTileItem,
   SlideFormat,
 } from '../data/gridData'
+import { SlideLightbox } from './SlideLightbox'
 
 interface ProjectDetailSectionProps {
   project: ProjectTileItem | null
   prevProject: ProjectTileItem | null
   nextProject: ProjectTileItem | null
+  isAboutOpen: boolean
   sectionRef?: RefObject<HTMLElement | null>
+  headerRef?: RefObject<HTMLDivElement | null>
   onClose: () => void
   onSelectProject: (projectId: string) => void
+  onLightboxOpenChange?: (isOpen: boolean) => void
 }
-
-const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const
 
 function renderRoleIcon(icon: ProjectRoleIcon, accentColor: string) {
   const props = {
@@ -142,6 +148,40 @@ function RoleCellContent({
   item: ProjectRoleItem
   accentColor: string
 }) {
+  if (item.href) {
+    const isExternal = /^https?:\/\//i.test(item.href)
+    return (
+      <a
+        href={item.href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noreferrer noopener' : undefined}
+        className="group/role flex items-center gap-2 min-w-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00AEFF]"
+      >
+        <span className="w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full bg-[#0F1116] shrink-0 flex items-center justify-center transition-colors duration-300">
+          {renderRoleIcon(item.icon, accentColor)}
+        </span>
+        <div className="flex items-baseline gap-1.5 min-w-0 truncate">
+          <span className="font-sans font-bold text-[10.5px] xl:text-[clamp(11px,0.68vw,13px)] tracking-[0.04em] uppercase text-[#0F1116] truncate group-hover/role:underline underline-offset-[3px] decoration-[#0F1116]/45">
+            {item.label}
+          </span>
+          {item.subtitle ? (
+            <span className="font-serif italic font-normal text-[11.5px] xl:text-[clamp(12px,0.74vw,14px)] text-[#0F1116]/80 whitespace-nowrap shrink-0">
+              {item.subtitle}
+            </span>
+          ) : null}
+        </div>
+        {isExternal ? (
+          <ArrowUpRight
+            size={11}
+            strokeWidth={2}
+            className="shrink-0 text-[#0F1116]/40 group-hover/role:text-[#0F1116] group-hover/role:translate-x-[1px] group-hover/role:-translate-y-[1px] transition-all duration-150"
+            aria-hidden="true"
+          />
+        ) : null}
+      </a>
+    )
+  }
+
   return (
     <div className="flex items-center gap-2 min-w-0">
       <span className="w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full bg-[#0F1116] shrink-0 flex items-center justify-center transition-colors duration-300">
@@ -271,11 +311,13 @@ function VideoSlideMedia({
   slide,
   accentColor,
   accentTextColor,
+  isPausedExternally = false,
   onLoadedMetadata,
 }: {
   slide: ProjectSlide
   accentColor: string
   accentTextColor: string
+  isPausedExternally?: boolean
   onLoadedMetadata?: (width: number, height: number) => void
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -284,15 +326,50 @@ function VideoSlideMedia({
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   )
+  const userPausedRef = useRef(prefersReducedMotion)
+  const [isOffscreen, setIsOffscreen] = useState(false)
   const [isPlaying, setIsPlaying] = useState(!prefersReducedMotion)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry) {
+          setIsOffscreen(!entry.isIntersecting)
+        }
+      },
+      { threshold: 0.25 },
+    )
+
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    if (isPausedExternally || isOffscreen) {
+      if (!video.paused) {
+        video.pause()
+      }
+    } else if (!userPausedRef.current) {
+      video.play().catch(() => {})
+    }
+  }, [isPausedExternally, isOffscreen])
 
   const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
     const video = videoRef.current
     if (!video) return
     if (video.paused) {
+      userPausedRef.current = false
       video.play().catch(() => {})
     } else {
+      userPausedRef.current = true
       video.pause()
     }
   }
@@ -345,6 +422,8 @@ function ProjectSlideCard({
   fallbackFormat,
   accentColor,
   accentTextColor,
+  isActive,
+  isPausedExternally = false,
   onClick,
   onMediaMeasured,
 }: {
@@ -352,6 +431,8 @@ function ProjectSlideCard({
   fallbackFormat: SlideFormat
   accentColor: string
   accentTextColor: string
+  isActive: boolean
+  isPausedExternally?: boolean
   onClick: () => void
   onMediaMeasured: () => void
 }) {
@@ -382,13 +463,14 @@ function ProjectSlideCard({
       data-slide-card
       onClick={onClick}
       style={{ aspectRatio: measuredAspect ?? getFallbackAspectRatio(fallbackFormat) }}
-      className={SLIDE_CARD_CLASS}
+      className={`${SLIDE_CARD_CLASS} ${isActive ? 'cursor-zoom-in group/card' : 'cursor-pointer'}`}
     >
       {slide.kind === 'video' ? (
         <VideoSlideMedia
           slide={slide}
           accentColor={accentColor}
           accentTextColor={accentTextColor}
+          isPausedExternally={isPausedExternally}
           onLoadedMetadata={handleMeasured}
         />
       ) : (
@@ -404,6 +486,15 @@ function ProjectSlideCard({
           className="w-full h-full object-cover object-center pointer-events-none select-none"
         />
       )}
+
+      {isActive ? (
+        <span
+          aria-hidden="true"
+          className="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-[#0F1116]/65 text-white backdrop-blur-sm flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 pointer-events-none"
+        >
+          <Maximize2 size={13} strokeWidth={1.9} />
+        </span>
+      ) : null}
     </div>
   )
 }
@@ -412,11 +503,15 @@ export function ProjectDetailSection({
   project,
   prevProject,
   nextProject,
+  isAboutOpen,
   sectionRef,
+  headerRef,
   onClose,
   onSelectProject,
+  onLightboxOpenChange,
 }: ProjectDetailSectionProps) {
   const trackRef = useRef<HTMLDivElement | null>(null)
+  const pinnedEndSlideRef = useRef<number | null>(null)
   const dragStateRef = useRef<{
     isDown: boolean
     startX: number
@@ -432,6 +527,25 @@ export function ProjectDetailSection({
   const [activeSlideIndex, setActiveSlideIndex] = useState(0)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
+  const [lightboxSlideIndex, setLightboxSlideIndex] = useState<number | null>(null)
+
+  const isLightboxOpen = lightboxSlideIndex !== null
+
+  useEffect(() => {
+    onLightboxOpenChange?.(isLightboxOpen)
+  }, [isLightboxOpen, onLightboxOpenChange])
+
+  useEffect(() => {
+    return () => {
+      onLightboxOpenChange?.(false)
+    }
+  }, [onLightboxOpenChange])
+
+  useEffect(() => {
+    if (isAboutOpen) {
+      setLightboxSlideIndex(null)
+    }
+  }, [isAboutOpen])
 
   const updateSliderState = useCallback(() => {
     const track = trackRef.current
@@ -445,6 +559,12 @@ export function ProjectDetailSection({
       track.querySelectorAll<HTMLElement>('[data-slide-card]'),
     )
     if (slideNodes.length === 0) return
+
+    if (pinnedEndSlideRef.current !== null && scrollLeft + clientWidth >= scrollWidth - 8) {
+      setActiveSlideIndex(Math.min(pinnedEndSlideRef.current, slideNodes.length - 1))
+      return
+    }
+    pinnedEndSlideRef.current = null
 
     const paddingLeft = Number.parseFloat(window.getComputedStyle(track).paddingLeft) || 0
     const referenceLeft = scrollLeft + paddingLeft
@@ -464,12 +584,18 @@ export function ProjectDetailSection({
 
   useEffect(() => {
     const track = trackRef.current
-    if (!project) return
+    if (!project) {
+      setLightboxSlideIndex(null)
+      pinnedEndSlideRef.current = null
+      return
+    }
 
     if (track) {
       track.scrollLeft = 0
     }
+    pinnedEndSlideRef.current = null
     setActiveSlideIndex(0)
+    setLightboxSlideIndex(null)
 
     const raf = window.requestAnimationFrame(() => {
       updateSliderState()
@@ -493,11 +619,71 @@ export function ProjectDetailSection({
     if (!target) return
 
     const paddingLeft = Number.parseFloat(window.getComputedStyle(track).paddingLeft) || 0
+    const targetLeft = Math.max(0, target.offsetLeft - paddingLeft)
+    const maxScrollLeft = Math.max(0, track.scrollWidth - track.clientWidth)
+
+    if (targetLeft > maxScrollLeft + 8) {
+      pinnedEndSlideRef.current = clampedIndex
+      setActiveSlideIndex(clampedIndex)
+    } else {
+      pinnedEndSlideRef.current = null
+    }
+
     track.scrollTo({
-      left: Math.max(0, target.offsetLeft - paddingLeft),
+      left: Math.min(targetLeft, maxScrollLeft),
       behavior: 'smooth',
     })
   }, [])
+
+  useEffect(() => {
+    if (!project || isAboutOpen || lightboxSlideIndex !== null) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return
+        }
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        if (activeSlideIndex > 0) {
+          scrollToSlide(activeSlideIndex - 1)
+        }
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        if (activeSlideIndex < project.slides.length - 1) {
+          scrollToSlide(activeSlideIndex + 1)
+        }
+      } else if (event.key === '[') {
+        event.preventDefault()
+        if (prevProject) {
+          onSelectProject(prevProject.id)
+        }
+      } else if (event.key === ']') {
+        event.preventDefault()
+        if (nextProject) {
+          onSelectProject(nextProject.id)
+        }
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [
+    project,
+    isAboutOpen,
+    lightboxSlideIndex,
+    activeSlideIndex,
+    prevProject,
+    nextProject,
+    scrollToSlide,
+    onSelectProject,
+  ])
 
   const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
     const track = trackRef.current
@@ -538,6 +724,8 @@ export function ProjectDetailSection({
     }
     if (index !== activeSlideIndex) {
       scrollToSlide(index)
+    } else {
+      setLightboxSlideIndex(index)
     }
   }
 
@@ -549,6 +737,15 @@ export function ProjectDetailSection({
     : []
 
   const mobileRoleItems = project ? [...project.techRoles, ...project.credits] : []
+  const currentSlide =
+    project && project.slides.length > 0
+      ? project.slides[Math.min(activeSlideIndex, project.slides.length - 1)]
+      : null
+  const formattedSlideIndex = String(activeSlideIndex + 1).padStart(2, '0')
+  const formattedSlideTotal = project ? String(project.slides.length).padStart(2, '0') : '00'
+  const showPrevChevron = canScrollLeft || activeSlideIndex > 0
+  const showNextChevron =
+    project !== null && (canScrollRight || activeSlideIndex < project.slides.length - 1)
 
   return (
     <AnimatePresence initial={false}>
@@ -564,8 +761,13 @@ export function ProjectDetailSection({
           transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
           className="w-full overflow-hidden border-b border-[#DEDEDE] bg-white outline-none"
         >
-          {/* Desktop Header Bar */}
-          <header className="hidden lg:flex h-[clamp(96px,6vw,136px)] w-full border-b border-[#DEDEDE] bg-white">
+          <div
+            ref={headerRef}
+            tabIndex={-1}
+            className="outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
+          >
+            {/* Desktop Header Bar */}
+            <header className="hidden lg:flex h-[clamp(96px,6vw,136px)] w-full border-b border-[#DEDEDE] bg-white">
             <HomeMonogramButton
               onClick={onClose}
               className="w-[clamp(96px,6vw,136px)] shrink-0 border-r border-[#DEDEDE]"
@@ -649,6 +851,9 @@ export function ProjectDetailSection({
               href={project.liveUrl}
               target="_blank"
               rel="noreferrer noopener"
+              onClick={() =>
+                track('project_launch_clicked', { project: project.slug, title: project.title })
+              }
               aria-label={`Launch ${project.title} live website`}
               className="w-[clamp(124px,7.8vw,176px)] shrink-0 flex items-center justify-center transition-colors duration-300 group relative overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F1116]"
               style={{
@@ -696,6 +901,9 @@ export function ProjectDetailSection({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer noopener"
+                onClick={() =>
+                  track('project_launch_clicked', { project: project.slug, title: project.title })
+                }
                 aria-label={`Launch ${project.title} live website`}
                 className="px-4 sm:px-6 shrink-0 flex items-center justify-center font-serif italic font-bold text-[15px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F1116]"
                 style={{
@@ -739,6 +947,7 @@ export function ProjectDetailSection({
               ))}
             </div>
           </header>
+          </div>
 
           {/* Main Stage: Vertical Accent Sidebar + Horizontal Screenshot Slider */}
           <div className="flex w-full items-stretch">
@@ -763,93 +972,174 @@ export function ProjectDetailSection({
               </AnimatePresence>
             </div>
 
-            <div className="flex-1 min-w-0 bg-[#58595B] relative group/slider">
-              <div
-                ref={trackRef}
-                onScroll={updateSliderState}
-                onMouseDown={handleMouseDown}
-                className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar p-2.5 sm:p-3 min-h-[250px] sm:min-h-[404px] md:min-h-[484px] lg:min-h-[calc(min(71vh,675px)+24px)] xl:min-h-[calc(min(72vh,690px)+24px)] cursor-grab active:cursor-grabbing select-none"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={project.id}
-                    initial={{ opacity: 0, x: 18 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -18 }}
-                    transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
-                    className="flex items-center gap-2.5 sm:gap-3 shrink-0"
+            <div className="flex-1 min-w-0 bg-[#58595B] flex flex-col">
+              <div className="relative group/slider">
+                <div
+                  ref={trackRef}
+                  onScroll={updateSliderState}
+                  onMouseDown={handleMouseDown}
+                  className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar p-2.5 sm:p-3 min-h-[250px] sm:min-h-[404px] md:min-h-[484px] lg:min-h-[calc(min(71vh,675px)+24px)] xl:min-h-[calc(min(72vh,690px)+24px)] cursor-grab active:cursor-grabbing select-none"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={project.id}
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -18 }}
+                      transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+                      className="flex items-center gap-2.5 sm:gap-3 shrink-0"
+                    >
+                      {project.slides.map((slide, index) => {
+                        const format = slide.format ?? project.slideFormat ?? 'standard'
+                        return (
+                          <ProjectSlideCard
+                            key={slide.src}
+                            slide={slide}
+                            fallbackFormat={format}
+                            accentColor={project.accentColor}
+                            accentTextColor={project.accentTextColor}
+                            isActive={index === activeSlideIndex}
+                            isPausedExternally={isLightboxOpen}
+                            onClick={() => handleSlideClick(index)}
+                            onMediaMeasured={updateSliderState}
+                          />
+                        )
+                      })}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {showPrevChevron ? (
+                  <button
+                    type="button"
+                    onClick={() => scrollToSlide(activeSlideIndex - 1)}
+                    aria-label="Previous screenshot"
+                    className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-[#0F1116]/75 hover:bg-[#0F1116] text-white backdrop-blur-sm absolute left-3 top-1/2 -translate-y-1/2 opacity-0 group-hover/slider:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
                   >
-                    {project.slides.map((slide, index) => {
-                      const format = slide.format ?? project.slideFormat ?? 'standard'
-                      return (
-                        <ProjectSlideCard
-                          key={slide.src}
-                          slide={slide}
-                          fallbackFormat={format}
-                          accentColor={project.accentColor}
-                          accentTextColor={project.accentTextColor}
-                          onClick={() => handleSlideClick(index)}
-                          onMediaMeasured={updateSliderState}
-                        />
-                      )
-                    })}
-                  </motion.div>
-                </AnimatePresence>
+                    <ChevronLeft strokeWidth={1.75} className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                ) : null}
+
+                {showNextChevron ? (
+                  <button
+                    type="button"
+                    onClick={() => scrollToSlide(activeSlideIndex + 1)}
+                    aria-label="Next screenshot"
+                    className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-[#0F1116]/75 hover:bg-[#0F1116] text-white backdrop-blur-sm absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover/slider:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <ChevronRight strokeWidth={1.75} className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
 
-              {canScrollLeft ? (
-                <button
-                  type="button"
-                  onClick={() => scrollToSlide(activeSlideIndex - 1)}
-                  aria-label="Previous screenshot"
-                  className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-[#0F1116]/75 hover:bg-[#0F1116] text-white backdrop-blur-sm absolute left-3 top-1/2 -translate-y-1/2 opacity-0 group-hover/slider:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  <ChevronLeft strokeWidth={1.75} className="w-5 h-5" aria-hidden="true" />
-                </button>
-              ) : null}
-
-              {canScrollRight ? (
-                <button
-                  type="button"
-                  onClick={() => scrollToSlide(activeSlideIndex + 1)}
-                  aria-label="Next screenshot"
-                  className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-[#0F1116]/75 hover:bg-[#0F1116] text-white backdrop-blur-sm absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover/slider:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  <ChevronRight strokeWidth={1.75} className="w-5 h-5" aria-hidden="true" />
-                </button>
-              ) : null}
-
-              {project.slides.length > 1 ? (
-                <div
-                  className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0F1116]/60 backdrop-blur-sm absolute bottom-5 left-1/2 -translate-x-1/2 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 focus-within:opacity-100 transition-opacity duration-200 z-10"
-                  role="tablist"
-                  aria-label="Project screenshots"
-                >
-                  {project.slides.map((slide, index) => {
-                    const isActive = index === activeSlideIndex
-                    return (
-                      <button
-                        key={slide.src}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={`View screenshot ${index + 1}: ${slide.caption}`}
-                        onClick={() => scrollToSlide(index)}
-                        style={{
-                          backgroundColor: isActive ? project.accentColor : undefined,
-                        }}
-                        className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
-                          isActive
-                            ? 'w-7'
-                            : 'w-2 bg-white/35 hover:bg-white/60'
-                        }`}
+              {currentSlide ? (
+                <div className="border-t border-white/12 bg-[#505154] px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+                  {/* Caption + mobile counter/fullscreen cluster */}
+                  <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span
+                        className="w-2.5 h-[2px] shrink-0"
+                        style={{ backgroundColor: project.accentColor }}
+                        aria-hidden="true"
                       />
-                    )
-                  })}
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.p
+                          key={`${project.id}-${activeSlideIndex}`}
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                          className="font-serif italic text-[13px] sm:text-[14.5px] leading-snug text-white/92 truncate"
+                        >
+                          {currentSlide.caption}
+                        </motion.p>
+                      </AnimatePresence>
+                    </div>
+
+                    <div className="flex sm:hidden items-center gap-2.5 shrink-0">
+                      <span
+                        className="font-sans tabular-nums text-[12px] tracking-[0.1em] text-white/70 select-none"
+                        aria-label={`Frame ${activeSlideIndex + 1} of ${project.slides.length}`}
+                      >
+                        {formattedSlideIndex} / {formattedSlideTotal}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setLightboxSlideIndex(activeSlideIndex)}
+                        aria-label={`Inspect ${currentSlide.caption} fullscreen`}
+                        title="Inspect fullscreen"
+                        className="w-7 h-7 rounded-[3px] flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                      >
+                        <Maximize2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Pagination pills + desktop counter/fullscreen controls */}
+                  <div className="flex items-center justify-center sm:justify-end gap-3.5 shrink-0">
+                    {project.slides.length > 1 ? (
+                      <div
+                        className="flex items-center justify-center gap-1.5"
+                        role="tablist"
+                        aria-label="Project screenshots"
+                      >
+                        {project.slides.map((slide, index) => {
+                          const isActive = index === activeSlideIndex
+                          return (
+                            <button
+                              key={slide.src}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              aria-label={`View screenshot ${index + 1}: ${slide.caption}`}
+                              onClick={() => scrollToSlide(index)}
+                              style={{
+                                backgroundColor: isActive ? project.accentColor : undefined,
+                              }}
+                              className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
+                                isActive
+                                  ? 'w-7'
+                                  : 'w-2 bg-white/35 hover:bg-white/60'
+                              }`}
+                            />
+                          )
+                        })}
+                      </div>
+                    ) : null}
+
+                    <div className="hidden sm:flex items-center gap-3 shrink-0">
+                      <span
+                        className="font-sans tabular-nums text-[12px] tracking-[0.1em] text-white/70 select-none"
+                        aria-label={`Frame ${activeSlideIndex + 1} of ${project.slides.length}`}
+                      >
+                        {formattedSlideIndex} / {formattedSlideTotal}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setLightboxSlideIndex(activeSlideIndex)}
+                        aria-label={`Inspect ${currentSlide.caption} fullscreen`}
+                        title="Inspect fullscreen"
+                        className="w-7 h-7 rounded-[3px] flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                      >
+                        <Maximize2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               ) : null}
             </div>
           </div>
+
+          <SlideLightbox
+            isOpen={lightboxSlideIndex !== null}
+            project={project}
+            slideIndex={lightboxSlideIndex ?? activeSlideIndex}
+            onChangeSlide={(nextIdx) => {
+              setLightboxSlideIndex(nextIdx)
+              scrollToSlide(nextIdx)
+            }}
+            onClose={() => setLightboxSlideIndex(null)}
+          />
         </motion.section>
       ) : null}
     </AnimatePresence>

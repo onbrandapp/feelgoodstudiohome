@@ -66,6 +66,7 @@ export interface LetterTileItem {
 
 export interface ProjectTileItem {
   id: string
+  slug: string
   type: 'project'
   title: string
   year: string
@@ -73,6 +74,9 @@ export interface ProjectTileItem {
   accentColor: string
   accentTextColor: string
   imageSrc: string
+  imageAvifSrcSet: string
+  imageWebpSrcSet: string
+  imageSizes?: string
   imageAlt: string
   imageSizeClass: string
   slideFormat?: SlideFormat
@@ -100,7 +104,9 @@ export interface StudioFooterLink {
   external?: boolean
 }
 
-export const PLACEHOLDER_ICON_SRC = '/Project%20Holder.svg'
+export const STUDIO_EMAIL = 'feelgoodstudio2026@gmail.com'
+
+export const PLACEHOLDER_ICON_SRC = '/project-holder.svg'
 
 export const ABOUT_DRAWER_CONTENT: AboutDrawerContent = {
   id: 'about',
@@ -155,13 +161,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-colosseum',
+    slug: 'lost-empires',
     type: 'project',
     title: 'Lost Empires',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-lostempires.vercel.app/',
     accentColor: '#aa8661',
     accentTextColor: '#0F1116',
-    imageSrc: '/The%20Colosseum%20.png',
+    imageSrc: '/emblems/lost-empires-632.webp',
+    imageAvifSrcSet: '/emblems/lost-empires-320.avif 320w, /emblems/lost-empires-632.avif 632w',
+    imageWebpSrcSet: '/emblems/lost-empires-320.webp 320w, /emblems/lost-empires-632.webp 632w',
     imageAlt: '3D sculptural model of the Roman Colosseum for Lost Empires',
     imageSizeClass: 'w-[78%] h-[78%]',
     slideFormat: 'hd',
@@ -176,7 +185,7 @@ export const GRID_TILES: GridTileItem[] = [
     ],
     slides: [
       {
-        src: '/projects/lostempires/reel.mp4',
+        src: 'https://zbkqphhmnjnwj1vb.public.blob.vercel-storage.com/projects/lostempires/reel.mp4',
         poster: '/projects/lostempires/reel-poster.webp',
         kind: 'video',
         format: 'hd',
@@ -223,13 +232,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-f16',
+    slug: 'falcon-f16',
     type: 'project',
     title: 'Falcon F-16',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-f16.vercel.app/',
     accentColor: '#6b6e73',
     accentTextColor: '#FFFFFF',
-    imageSrc: '/f16.png',
+    imageSrc: '/emblems/falcon-f16-640.webp',
+    imageAvifSrcSet: '/emblems/falcon-f16-320.avif 320w, /emblems/falcon-f16-640.avif 640w',
+    imageWebpSrcSet: '/emblems/falcon-f16-320.webp 320w, /emblems/falcon-f16-640.webp 640w',
     imageAlt: 'F-16 Fighting Falcon aircraft model',
     imageSizeClass: 'w-[88%] h-[88%]',
     techRoles: [
@@ -272,13 +284,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-feelgood-mark',
+    slug: 'feelgood',
     type: 'project',
     title: 'FeelGood',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-storytelling.vercel.app/',
     accentColor: '#ffee44',
     accentTextColor: '#0F1116',
-    imageSrc: '/transparent.png',
+    imageSrc: '/emblems/feelgood-344.webp',
+    imageAvifSrcSet: '/emblems/feelgood-344.avif 344w',
+    imageWebpSrcSet: '/emblems/feelgood-344.webp 344w',
     imageAlt: 'FeelGood Studio oo smiley mark with blue and yellow arc',
     imageSizeClass: 'w-[64%] h-[64%]',
     techRoles: [
@@ -324,13 +339,16 @@ export const GRID_TILES: GridTileItem[] = [
   // =========================================================================
   {
     id: 'project-forma',
+    slug: 'forma',
     type: 'project',
     title: 'Forma',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-forma.vercel.app/',
     accentColor: '#4CE0FF',
     accentTextColor: '#0F1116',
-    imageSrc: '/Forma.png',
+    imageSrc: '/emblems/forma-640.webp',
+    imageAvifSrcSet: '/emblems/forma-320.avif 320w, /emblems/forma-640.avif 640w',
+    imageWebpSrcSet: '/emblems/forma-320.webp 320w, /emblems/forma-640.webp 640w',
     imageAlt: 'Architectural blue-roofed timber pagoda for Forma',
     imageSizeClass: 'w-[78%] h-[78%]',
     techRoles: [
@@ -385,13 +403,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-immersive',
+    slug: 'immersive-world',
     type: 'project',
     title: 'Immersive World',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-portfolio.vercel.app/',
     accentColor: '#FFB07C',
     accentTextColor: '#0F1116',
-    imageSrc: '/immersive.png',
+    imageSrc: '/emblems/immersive-world-640.webp',
+    imageAvifSrcSet: '/emblems/immersive-world-320.avif 320w, /emblems/immersive-world-640.avif 640w',
+    imageWebpSrcSet: '/emblems/immersive-world-320.webp 320w, /emblems/immersive-world-640.webp 640w',
     imageAlt: 'Cloud Courier character on a futuristic hoverboard for Immersive World',
     imageSizeClass: 'w-[78%] h-[78%]',
     slideFormat: 'standard',
@@ -447,13 +468,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-underground',
+    slug: 'dream-big',
     type: 'project',
     title: 'Dream Big',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-basketball.vercel.app/',
     accentColor: '#FF5A36',
     accentTextColor: '#0F1116',
-    imageSrc: '/basketball.png',
+    imageSrc: '/emblems/dream-big-500.webp',
+    imageAvifSrcSet: '/emblems/dream-big-320.avif 320w, /emblems/dream-big-500.avif 500w',
+    imageWebpSrcSet: '/emblems/dream-big-320.webp 320w, /emblems/dream-big-500.webp 500w',
     imageAlt: 'Official leather basketball representing the Dream Big experience',
     imageSizeClass: 'w-[66%] h-[66%]',
     techRoles: [
@@ -500,13 +524,16 @@ export const GRID_TILES: GridTileItem[] = [
   // =========================================================================
   {
     id: 'project-bathys',
+    slug: 'bathys',
     type: 'project',
     title: 'Bathys',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-bathys.vercel.app/',
     accentColor: '#2EE6C5',
     accentTextColor: '#0F1116',
-    imageSrc: '/Bathys.png',
+    imageSrc: '/emblems/bathys-250.webp',
+    imageAvifSrcSet: '/emblems/bathys-250.avif 250w',
+    imageWebpSrcSet: '/emblems/bathys-250.webp 250w',
     imageAlt: '3D blue deep-sea exploration submersible for Bathys',
     imageSizeClass: 'w-[76%] h-[76%]',
     slideFormat: 'ultrawide',
@@ -555,13 +582,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-mind2canvas',
+    slug: 'mind2canvas',
     type: 'project',
     title: 'Mind2Canvas',
     year: '2026',
     liveUrl: 'https://mind2canvas.framer.website/',
     accentColor: '#FF75B5',
     accentTextColor: '#0F1116',
-    imageSrc: '/mind2canvas.png',
+    imageSrc: '/emblems/mind2canvas-374.webp',
+    imageAvifSrcSet: '/emblems/mind2canvas-374.avif 374w',
+    imageWebpSrcSet: '/emblems/mind2canvas-374.webp 374w',
     imageAlt: 'Mind2Canvas monogram mark',
     imageSizeClass: 'w-[54%] h-[54%]',
     slideFormat: 'standard',
@@ -613,13 +643,16 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-3d-architecture',
+    slug: '3d-architecture',
     type: 'project',
     title: '3D Architecture',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-3darchitecture.vercel.app/',
     accentColor: '#F5C451',
     accentTextColor: '#0F1116',
-    imageSrc: '/3D-Architecture.png',
+    imageSrc: '/emblems/3d-architecture-170.webp',
+    imageAvifSrcSet: '/emblems/3d-architecture-170.avif 170w',
+    imageWebpSrcSet: '/emblems/3d-architecture-170.webp 170w',
     imageAlt: '3D archival model of the Eiffel Tower for 3D Architecture',
     imageSizeClass: 'w-[72%] h-[72%]',
     slideFormat: 'hd',
@@ -672,16 +705,19 @@ export const GRID_TILES: GridTileItem[] = [
   },
   {
     id: 'project-lifestats',
+    slug: 'lifestats',
     type: 'project',
     title: 'Lifestats',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-lifestats.vercel.app/',
     accentColor: '#7112fd',
     accentTextColor: '#FFFFFF',
-    imageSrc: '/Lifestats.png',
+    imageSrc: '/emblems/lifestats-640.webp',
+    imageAvifSrcSet: '/emblems/lifestats-320.avif 320w, /emblems/lifestats-640.avif 640w',
+    imageWebpSrcSet: '/emblems/lifestats-320.webp 320w, /emblems/lifestats-640.webp 640w',
     imageAlt: 'Lifestats app icon with bold serif L',
     imageSizeClass: 'w-[84%] h-[84%]',
-    slideFormat: 'standard',
+    slideFormat: 'ultrawide',
     techRoles: [
       { label: 'NEXT.JS / REACT', icon: 'cpu' },
       { label: 'HEALTH & SLEEP UI', icon: 'activity' },
@@ -694,41 +730,44 @@ export const GRID_TILES: GridTileItem[] = [
     slides: [
       {
         src: '/projects/lifestats/1.webp',
-        alt: 'Lifestats green-to-violet-to-magenta gradient landing screen with sign-in CTA',
-        caption: 'Landing — Track Your Life, The Easy Way',
+        alt: 'Lifestats multi-screen mobile showcase featuring Landing, Sign-In, Dashboard, Challenges, Sanctuary, and Navigation views',
+        caption: 'Showcase — Track Your Life, The Easy Way',
         format: 'hd',
       },
       {
         src: '/projects/lifestats/2.webp',
-        alt: 'Lifestats Milestones and Challenges tracker showing hydration and step goals',
-        caption: 'Milestones — Challenges & XP Progress',
+        alt: 'Lifestats dark-mode wellness dashboard with Smart Insight card, weekly steps chart, Sanctuary check-in, and daily metrics',
+        caption: 'Dashboard — Daily Metrics & Sanctuary',
       },
       {
         src: '/projects/lifestats/3.webp',
-        alt: 'Lifestats dark-mode calendar schedule and daily water, step, and calorie targets',
-        caption: 'Planning — Calendar & Daily Targets',
+        alt: 'Lifestats Activity history view displaying date range filters and daily steps, calories, water, distance, and active time logs',
+        caption: 'History — Activity & Hydration Log',
       },
       {
         src: '/projects/lifestats/4.webp',
-        alt: 'Lifestats sleep check-in modal capturing quality, bedtime, energy, and mood',
-        caption: 'Dreamscape — Sleep Analysis Check-In',
+        alt: 'Lifestats Sleep Analysis view with sleep score ring, time asleep, heart rate, and sleep stage breakdown',
+        caption: 'Sleep Analysis — Score & Sleep Stages',
       },
       {
         src: '/projects/lifestats/5.webp',
-        alt: 'Lifestats preferences and settings view toggling dark mode, Sanctuary, and sleep modules',
-        caption: 'Preferences — Modular App Settings',
+        alt: 'Lifestats Milestones and Challenges tracker showing Hydration Hero, Marathon Month, and step progress bars',
+        caption: 'Milestones — Challenges & Goal Progress',
       },
     ],
   },
   {
     id: 'project-aura-stylist',
+    slug: 'aura-stylist',
     type: 'project',
     title: 'Aura Stylist',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-aura-stylist.vercel.app/',
     accentColor: '#84B6FF',
     accentTextColor: '#0F1116',
-    imageSrc: '/Aura-Stylist.png',
+    imageSrc: '/emblems/aura-stylist-640.webp',
+    imageAvifSrcSet: '/emblems/aura-stylist-320.avif 320w, /emblems/aura-stylist-640.avif 640w',
+    imageWebpSrcSet: '/emblems/aura-stylist-320.webp 320w, /emblems/aura-stylist-640.webp 640w',
     imageAlt: 'Aura Stylist hanger and celestial rings emblem',
     imageSizeClass: 'w-[56%] h-[56%]',
     slideFormat: 'standard',
@@ -744,36 +783,44 @@ export const GRID_TILES: GridTileItem[] = [
     slides: [
       {
         src: '/projects/aura-stylist/1.webp',
-        alt: 'Aura Stylist Capsule Studio mix-and-match silhouette rack with chromatic harmony panel',
-        caption: 'Studio — Mix-and-Match Silhouette Rack',
+        alt: 'Aura Stylist multi-screen mobile showcase featuring Lookbook, Wardrobe Schedule, Closet, Garment Record, and Style & Shop views',
+        caption: 'Showcase — Mobile Atelier & AI Wardrobe',
         format: 'hd',
       },
       {
         src: '/projects/aura-stylist/2.webp',
-        alt: 'Aura Stylist Virtual Wardrobe Closet showing 15 cataloged garments and wear counts',
-        caption: 'Closet — Virtual Wardrobe Inventory',
+        alt: 'Aura Stylist Capsule Studio mix-and-match silhouette rack with chromatic harmony panel and swatch palette',
+        caption: 'Studio — Mix-and-Match Silhouette Rack',
       },
       {
         src: '/projects/aura-stylist/3.webp',
-        alt: 'Aura Stylist Editorial Lookbook and Planner with curated five-piece ensembles',
-        caption: 'Lookbook — Editorial Capsule Planner',
+        alt: 'Aura Stylist Virtual Wardrobe Closet showing 36 cataloged garments with color sampling and wear counts',
+        caption: 'Closet — Virtual Wardrobe Inventory',
       },
       {
         src: '/projects/aura-stylist/4.webp',
-        alt: 'Aura Stylist Style and Shop AI personal shopper building looks around one piece',
+        alt: 'Aura Stylist Editorial Lookbook and Planner with curated five-piece capsule ensembles',
+        caption: 'Lookbook — Editorial Capsule Planner',
+      },
+      {
+        src: '/projects/aura-stylist/5.webp',
+        alt: 'Aura Stylist Style and Shop AI personal shopper building looks around a single wardrobe piece',
         caption: 'Style & Shop — AI Personal Shopper',
       },
     ],
   },
   {
     id: 'project-lunara',
+    slug: 'lunara',
     type: 'project',
     title: 'Lunara',
     year: '2026',
     liveUrl: 'https://feelgoodstudio-lunara.vercel.app/',
     accentColor: '#E879F9',
     accentTextColor: '#0F1116',
-    imageSrc: '/Lunara.png',
+    imageSrc: '/emblems/lunara-250.webp',
+    imageAvifSrcSet: '/emblems/lunara-250.avif 250w',
+    imageWebpSrcSet: '/emblems/lunara-250.webp 250w',
     imageAlt: 'Lunara crescent moon and stars app icon',
     imageSizeClass: 'w-[56%] h-[56%]',
     slideFormat: 'widescreen',
@@ -789,19 +836,19 @@ export const GRID_TILES: GridTileItem[] = [
     slides: [
       {
         src: '/projects/lunara/1.webp',
-        alt: 'Lunara Sleep Time screen with interactive bedtime and wake-up dial and reminder controls',
-        caption: 'Sleep Time — Interactive Bedtime Dial',
+        alt: 'Lunara multi-screen mobile showcase featuring Profile, Sleep Sounds, Sleep Time dial, Insights, and Wind Down views',
+        caption: 'Showcase — Restful Nights & AI Sleep Coach',
         format: 'hd',
       },
       {
         src: '/projects/lunara/2.webp',
-        alt: 'Lunara Wind down screen with nightly routine checklist and streak progress ring',
-        caption: 'Wind Down — Nightly Routine Checklist',
+        alt: 'Lunara Sleep Time screen with interactive bedtime and wake-up dial and smart wake reminder controls',
+        caption: 'Sleep Time — Interactive Bedtime Dial',
       },
       {
         src: '/projects/lunara/3.webp',
-        alt: 'Lunara Insights screen with 7-day and 30-day range selector and Luna sleep coach actions',
-        caption: 'Insights — Luna AI Sleep Coach',
+        alt: 'Lunara Wind Down screen with nightly routine checklist and streak progress ring',
+        caption: 'Wind Down — Nightly Routine Checklist',
       },
       {
         src: '/projects/lunara/4.webp',

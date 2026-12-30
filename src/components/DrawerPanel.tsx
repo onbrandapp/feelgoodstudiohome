@@ -1,7 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
-import { Mail, X, Youtube } from 'lucide-react'
-import type { AboutDrawerContent, StudioFooterLink } from '../data/gridData'
+import { track } from '@vercel/analytics'
+import { Check, Copy, Mail, X, Youtube } from 'lucide-react'
+import { DRAWER_SPRING, EASE_OUT_EXPO } from '../constants/motion'
+import { STUDIO_EMAIL, type AboutDrawerContent, type StudioFooterLink } from '../data/gridData'
+import { useFocusTrap } from '../hooks/useFocusTrap'
+import { InquiryForm } from './InquiryForm'
 
 interface DrawerPanelProps {
   isOpen: boolean
@@ -11,11 +15,22 @@ interface DrawerPanelProps {
   footerLinks: StudioFooterLink[]
 }
 
-export const DRAWER_SPRING = {
-  type: 'spring' as const,
-  stiffness: 320,
-  damping: 34,
-  mass: 0.9,
+function copyTextFallback(text: string): boolean {
+  try {
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    textarea.setAttribute('readonly', '')
+    textarea.style.position = 'fixed'
+    textarea.style.top = '-9999px'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
+    textarea.select()
+    const copied = document.execCommand('copy')
+    document.body.removeChild(textarea)
+    return copied
+  } catch {
+    return false
+  }
 }
 
 function XGlyph() {
@@ -69,7 +84,70 @@ export function DrawerPanel({
   onClose,
   footerLinks,
 }: DrawerPanelProps) {
+  const drawerRef = useRef<HTMLElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
+  const copiedTimerRef = useRef<number | null>(null)
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [hasCopiedEmail, setHasCopiedEmail] = useState(false)
+
+  useFocusTrap(drawerRef, isOpen)
+
+  const clearTimers = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
+    }
+    if (copiedTimerRef.current !== null) {
+      window.clearTimeout(copiedTimerRef.current)
+      copiedTimerRef.current = null
+    }
+  }, [])
+
+  const showToast = useCallback((message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+    }
+    setToastMessage(message)
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null)
+      toastTimerRef.current = null
+    }, 2800)
+  }, [])
+
+  const handleCopyEmail = useCallback(async () => {
+    let copied = false
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(STUDIO_EMAIL)
+        copied = true
+      } else {
+        copied = copyTextFallback(STUDIO_EMAIL)
+      }
+    } catch {
+      copied = copyTextFallback(STUDIO_EMAIL)
+    }
+
+    if (copied) {
+      track('email_copied')
+      setHasCopiedEmail(true)
+      showToast('Email copied to clipboard')
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current)
+      }
+      copiedTimerRef.current = window.setTimeout(() => {
+        setHasCopiedEmail(false)
+        copiedTimerRef.current = null
+      }, 2000)
+    } else {
+      showToast(STUDIO_EMAIL)
+    }
+  }, [showToast])
+
+  useEffect(() => {
+    return () => clearTimers()
+  }, [clearTimers])
 
   useEffect(() => {
     if (isOpen) {
@@ -78,7 +156,10 @@ export function DrawerPanel({
       })
       return () => window.cancelAnimationFrame(raf)
     }
-  }, [isOpen])
+    clearTimers()
+    setToastMessage(null)
+    setHasCopiedEmail(false)
+  }, [isOpen, clearTimers])
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.x < -80 || info.velocity.x < -380) {
@@ -102,6 +183,7 @@ export function DrawerPanel({
           />
 
           <motion.aside
+            ref={drawerRef}
             key="drawer-surface"
             role="dialog"
             aria-modal="true"
@@ -147,30 +229,85 @@ export function DrawerPanel({
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
+
+              <div className="mt-9 pt-7 border-t border-[#E5E7EB] space-y-3">
+                <div className="border border-[#E5E7EB] bg-[#F9F7F7]/70 px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F1116]/45">
+                      Direct Email
+                    </div>
+                    <div className="font-serif italic text-[14px] text-[#0F1116] truncate">
+                      {STUDIO_EMAIL}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E5E7EB] hover:border-[#0F1116] text-[#0F1116] font-sans text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
+                  >
+                    {hasCopiedEmail ? (
+                      <>
+                        <Check size={13} strokeWidth={2.2} aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} strokeWidth={1.75} aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <InquiryForm onToast={showToast} />
+              </div>
             </div>
 
-            <footer
-              aria-label="FeelGood Studio quick actions"
-              className="shrink-0 grid grid-cols-4 border-t border-[#E5E7EB] bg-white pb-[env(safe-area-inset-bottom)]"
-            >
-              {footerLinks.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  target={link.external ? '_blank' : undefined}
-                  rel={link.external ? 'noreferrer noopener' : undefined}
-                  aria-label={link.label}
-                  title={link.label}
-                  className="h-[84px] sm:h-[96px] flex items-center justify-center border-r last:border-r-0 border-[#E5E7EB] text-[#0F1116] relative group transition-colors duration-200 hover:bg-[#FFEA00]/20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
-                >
-                  {renderFooterIcon(link.icon)}
-                  <span
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#00AEFF] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"
-                    aria-hidden="true"
-                  />
-                </a>
-              ))}
-            </footer>
+            <div className="relative shrink-0">
+              <AnimatePresence>
+                {toastMessage ? (
+                  <motion.div
+                    key="drawer-toast"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="absolute left-5 right-5 bottom-[calc(100%+12px)] z-20 px-3.5 py-2 bg-[#0F1116] text-white font-sans text-[12px] tracking-[0.01em] shadow-lg flex items-center gap-2 pointer-events-none"
+                  >
+                    <span className="inline-block w-2 h-2 bg-[#FFEA00] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{toastMessage}</span>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+
+              <footer
+                aria-label="FeelGood Studio quick actions"
+                className="shrink-0 grid grid-cols-4 border-t border-[#E5E7EB] bg-white pb-[env(safe-area-inset-bottom)]"
+              >
+                {footerLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noreferrer noopener' : undefined}
+                    aria-label={link.label}
+                    title={link.label}
+                    className="h-[84px] sm:h-[96px] flex items-center justify-center border-r last:border-r-0 border-[#E5E7EB] text-[#0F1116] relative group transition-colors duration-200 hover:bg-[#FFEA00]/20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
+                  >
+                    {renderFooterIcon(link.icon)}
+                    <span
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#00AEFF] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              </footer>
+            </div>
           </motion.aside>
         </div>
       ) : null}

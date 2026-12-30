@@ -4,7 +4,7 @@ Flagship portfolio and interactive studio index for **FeelGood Studio** (`feelgo
 
 ## Live Links & Channels
 
-- **Production Site**: https://feelgoodstudiohome.vercel.app
+- **Production Site**: https://feelgoodstudio-hq.vercel.app
 - **GitHub Repository**: https://github.com/onbrandapp/feelgoodstudiohome
 - **Email**: [feelgoodstudio2026@gmail.com](mailto:feelgoodstudio2026@gmail.com)
 - **YouTube**: [@FeelGoodStudio2026](https://www.youtube.com/@FeelGoodStudio2026)
@@ -67,9 +67,13 @@ feelgoodstorytelling/
 ├── Readme.md                         # Project overview and usage guide
 ├── Architect.md                      # Technical architecture and design system
 ├── Roadmap.md                        # Phased feature and enhancement roadmap
+├── vercel.json                       # SPA rewrites and immutable asset cache headers
+├── api/
+│   └── inquiry.ts                    # Vercel Function for inline brief submission (Resend + Custom Metrics)
 ├── public/
-│   ├── *.png, Project Holder.svg     # 12 project tile emblems + placeholder SVG (~5.4 MiB PNGs)
-│   └── projects/<slug>/              # 64 slide media assets (WebP stills + Lost Empires reel.mp4)
+│   ├── emblems/                      # Optimized responsive AVIF & WebP project tile emblems
+│   ├── project-holder.svg            # Placeholder tile emblem SVG
+│   └── projects/<slug>/              # Slide WebP stills + Lost Empires reel poster (reel.mp4 hosted on Vercel Blob)
 └── src/
     ├── main.tsx                      # React 19 StrictMode root mount
     ├── index.css                     # Tailwind v4 @theme tokens & reduced-motion rules
@@ -114,9 +118,9 @@ All portfolio copy, links, and media references live in [`src/data/gridData.ts`]
 
 The site is connected to Vercel via GitHub (`onbrandapp/feelgoodstudiohome`, production branch `main`) using the `vite` framework preset:
 
-- Every push to `main` automatically triggers a production deployment to `https://feelgoodstudiohome.vercel.app`.
-- Non-production branches create preview deployments.
-- **Note on Vercel Authentication**: The Vercel project currently inherits the team default (`ssoProtection.enabled: true`, `deploymentType: "all_except_custom_domains"`). Public visitors on `*.vercel.app` URLs are prompted to sign in until a custom domain is attached or Deployment Protection is adjusted in Vercel Project Settings.
+- Every push to `main` automatically triggers a production deployment to `https://feelgoodstudio-hq.vercel.app`.
+- Non-production branches create preview deployments (protected by Vercel Authentication; production is publicly accessible).
+- **Optional Email Delivery (`api/inquiry.ts`)**: Set `RESEND_API_KEY` (plus optional `INQUIRY_FROM_EMAIL` and `INQUIRY_TO_EMAIL`) in Vercel Environment Variables to send inline project briefs directly via Resend. Until configured, the form gracefully offers pre-filled `mailto:` and one-click **Copy Brief** actions.
 
 ## Further Documentation
 

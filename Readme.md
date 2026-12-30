@@ -70,11 +70,11 @@ feelgoodstorytelling/
 ├── vercel.json                       # SPA rewrites, /projects/:slug meta rewrite & immutable cache headers
 ├── api/
 │   ├── inquiry.ts                    # Vercel Function for inline brief submission (Resend + Custom Metrics)
-│   ├── og.tsx                        # Dynamic per-project 1200×630 Open Graph cards (@vercel/og)
+│   ├── og.ts                         # Dynamic per-project 1200×630 Open Graph cards (@vercel/og)
 │   └── project-meta.ts               # Rewrites HTML social meta tags for /projects/:slug share links
 ├── public/
 │   ├── emblems/                      # Optimized responsive AVIF & WebP project tile emblems
-│   ├── og-emblems/                   # 280px PNG emblems consumed exclusively by api/og.tsx
+│   ├── og-emblems/                   # 280px PNG emblems consumed exclusively by api/og.ts
 │   ├── project-holder.svg            # Placeholder tile emblem SVG
 │   └── projects/<slug>/              # Slide WebP stills + Lost Empires reel poster (reel.mp4 hosted on Vercel Blob)
 └── src/

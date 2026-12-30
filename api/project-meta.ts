@@ -1,5 +1,5 @@
 import { metric } from '@vercel/functions'
-import { PROJECT_META_BY_SLUG } from '../src/data/projectMeta'
+import { PROJECT_META_BY_SLUG } from '../src/data/projectMeta.js'
 
 function escapeHtml(value: string): string {
   return value

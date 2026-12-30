@@ -1,3 +1,7 @@
+import { PROJECT_DISCIPLINES, type ProjectDiscipline } from './projectMeta'
+
+export { PROJECT_DISCIPLINES, type ProjectDiscipline }
+
 export interface AboutDrawerContent {
   id: string
   eyebrow: string
@@ -48,6 +52,11 @@ export interface ProjectRoleItem {
 
 export type SlideFormat = 'standard' | 'hd' | 'classic' | 'widescreen' | 'ultrawide'
 
+export interface ProjectVideoSource {
+  src: string
+  type: string
+}
+
 export interface ProjectSlide {
   src: string
   alt: string
@@ -55,6 +64,14 @@ export interface ProjectSlide {
   kind?: 'image' | 'video'
   poster?: string
   format?: SlideFormat
+  sources?: ProjectVideoSource[]
+}
+
+export interface ProjectDirectorsNotes {
+  brief: string
+  craft: string
+  direction: string
+  outcome: string
 }
 
 export interface LetterTileItem {
@@ -70,6 +87,7 @@ export interface ProjectTileItem {
   type: 'project'
   title: string
   year: string
+  discipline: ProjectDiscipline
   liveUrl: string
   accentColor: string
   accentTextColor: string
@@ -82,6 +100,7 @@ export interface ProjectTileItem {
   slideFormat?: SlideFormat
   techRoles: ProjectRoleItem[]
   credits: ProjectRoleItem[]
+  directorsNotes: ProjectDirectorsNotes
   slides: ProjectSlide[]
 }
 
@@ -165,6 +184,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Lost Empires',
     year: '2026',
+    discipline: '3D Worlds',
     liveUrl: 'https://feelgoodstudio-lostempires.vercel.app/',
     accentColor: '#aa8661',
     accentTextColor: '#0F1116',
@@ -183,9 +203,25 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Direction', icon: 'compass' },
       { label: 'EPOCH ARCHIVE', subtitle: 'Interactive World', icon: 'landmark' },
     ],
+    directorsNotes: {
+      brief:
+        'Reimagine ancient monuments as a living gallery where four lost civilizations emerge out of drifting sand rather than static museum photographs.',
+      craft:
+        'Real-time WebGL and Three.js paired with custom GPU particle shaders for sand transitions, spatial audio beds, and a 1080p60 showcase reel streamed from Vercel Blob.',
+      direction:
+        'Frame every civilization like a quiet architectural tracking shot—slow parallax, gilded exhibition framing, and generous warm negative space.',
+      outcome:
+        'A flagship interactive archive spanning Egypt, Persia, Rome, and Greece that invites visitors to linger inside history directly in the browser.',
+    },
     slides: [
       {
         src: 'https://zbkqphhmnjnwj1vb.public.blob.vercel-storage.com/projects/lostempires/reel.mp4',
+        sources: [
+          {
+            src: 'https://zbkqphhmnjnwj1vb.public.blob.vercel-storage.com/projects/lostempires/reel.mp4',
+            type: 'video/mp4',
+          },
+        ],
         poster: '/projects/lostempires/reel-poster.webp',
         kind: 'video',
         format: 'hd',
@@ -236,6 +272,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Falcon F-16',
     year: '2026',
+    discipline: 'Interactive Film',
     liveUrl: 'https://feelgoodstudio-f16.vercel.app/',
     accentColor: '#6b6e73',
     accentTextColor: '#FFFFFF',
@@ -253,6 +290,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Design & Dev', icon: 'pen' },
       { label: 'AEROSPACE STUDY', subtitle: '3D Showcase', icon: 'plane' },
     ],
+    directorsNotes: {
+      brief:
+        'Turn five decades of F-16 engineering heritage into a taut, tactile web dossier balancing dramatic aviation photography with real flight-envelope clarity.',
+      craft:
+        'React and Three.js paired with crisp telemetry HUD overlays, an interactive corner-speed simulator, and a block-by-block airframe comparison matrix.',
+      direction:
+        'Use storm-cloud slate and sunset vapor-cone contrast with disciplined monospace readouts so dense aerospace metrics read effortlessly at a glance.',
+      outcome:
+        'An approachable interactive monograph where enthusiasts can move seamlessly from operational history into performance physics without leaving the page.',
+    },
     slides: [
       {
         src: '/projects/f16/1.webp',
@@ -288,6 +335,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'FeelGood',
     year: '2026',
+    discipline: 'Interactive Film',
     liveUrl: 'https://feelgoodstudio-storytelling.vercel.app/',
     accentColor: '#ffee44',
     accentTextColor: '#0F1116',
@@ -305,6 +353,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Creative Tech', icon: 'sparkles' },
       { label: 'INTERACTIVE FILM', subtitle: 'Direction', icon: 'film' },
     ],
+    directorsNotes: {
+      brief:
+        'Articulate the FeelGood Studio ethos as a walkable five-chapter narrative rather than a conventional agency deck.',
+      craft:
+        'A bespoke spatial canvas sequenced across five chapters—Blank Canvas, Form & Aesthetic, Worlds We Built, and The Pavilion—lit by a real-time daylight engine.',
+      direction:
+        'Anchor the journey in sunlit glass galleries, restrained Swiss typography, and the signature blue-to-yellow smile arc so optimism feels architectural.',
+      outcome:
+        'A memorable studio manifesto that demonstrates pacing, lighting, and restraint before asking a prospective partner to read a single bullet point.',
+    },
     slides: [
       {
         src: '/projects/storytelling/1.webp',
@@ -343,6 +401,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Forma',
     year: '2026',
+    discipline: '3D Worlds',
     liveUrl: 'https://feelgoodstudio-forma.vercel.app/',
     accentColor: '#4CE0FF',
     accentTextColor: '#0F1116',
@@ -360,6 +419,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Visualization', icon: 'building' },
       { label: 'WINTER PAVILION', subtitle: 'Spatial Study', icon: 'layers' },
     ],
+    directorsNotes: {
+      brief:
+        'Present a winter architectural pavilion as an interactive design study—bridging raw atmosphere, structural drawings, and commission inquiries.',
+      craft:
+        'Three.js 3D staging layered with interactive blueprint scanlines, ground-plan circulation overlays, and a multi-timezone atelier brief flow.',
+      direction:
+        'Contrast dark reflective winter water and crisp cyan blueprint hairlines to celebrate both quiet materiality and surgical precision.',
+      outcome:
+        'A calm, gallery-grade architectural monograph that lets clients toggle seamlessly between lived atmosphere and technical intent.',
+    },
     slides: [
       {
         src: '/projects/forma/intro-1.webp',
@@ -407,6 +476,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Immersive World',
     year: '2026',
+    discipline: '3D Worlds',
     liveUrl: 'https://feelgoodstudio-portfolio.vercel.app/',
     accentColor: '#FFB07C',
     accentTextColor: '#0F1116',
@@ -425,6 +495,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: '3D Portfolio', icon: 'sparkles' },
       { label: 'CLOUD COURIER', subtitle: 'Interactive', icon: 'cloud' },
     ],
+    directorsNotes: {
+      brief:
+        'Reinvent the studio portfolio as a playable courtyard where visitors explore projects on a hoverboard—without stranding anyone who prefers instant navigation.',
+      craft:
+        'Custom Three.js / WebGL world engine linking blossom-lined plazas, an interactive Projects exhibition hall, and a Direct Mode drawer.',
+      direction:
+        'Pair warm peach sunlight and tactile Cloud Courier character framing with instant modals so playfulness never obscures clarity.',
+      outcome:
+        'Two harmonious ways to experience the studio catalog—curious exploration on desktop and frictionless direct access anywhere.',
+    },
     slides: [
       {
         src: '/projects/immersive/1.webp',
@@ -472,6 +552,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Dream Big',
     year: '2026',
+    discipline: 'Interactive Film',
     liveUrl: 'https://feelgoodstudio-basketball.vercel.app/',
     accentColor: '#FF5A36',
     accentTextColor: '#0F1116',
@@ -489,6 +570,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Art Direction', icon: 'sparkles' },
       { label: 'HERO 1 EDITION', subtitle: 'Pre-Order', icon: 'award' },
     ],
+    directorsNotes: {
+      brief:
+        'Stage the Hero 1 basketball sneaker launch as a visceral scroll-driven reveal leading directly into a limited-edition pre-order reservation.',
+      craft:
+        'Frame-accurate scroll canvas choreography shifting from a rain-slicked Chicago dusk court through the NitroFire ember eruption into a clean size-picker modal.',
+      direction:
+        'Build kinetic tension with restrained camera timing—let the spark glow and wet asphalt reflections hold the screen before surfacing commerce.',
+      outcome:
+        'A high-energy launch experience proving theatrical storytelling and focused conversion UI can occupy the exact same frame.',
+    },
     slides: [
       {
         src: '/projects/basketball/1.webp',
@@ -528,6 +619,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Bathys',
     year: '2026',
+    discipline: '3D Worlds',
     liveUrl: 'https://feelgoodstudio-bathys.vercel.app/',
     accentColor: '#2EE6C5',
     accentTextColor: '#0F1116',
@@ -546,6 +638,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: '3D Direction', icon: 'compass' },
       { label: 'MK-IV ABYSSAL', subtitle: 'Submersible', icon: 'anchor' },
     ],
+    directorsNotes: {
+      brief:
+        'Evoke the stillness and mechanical wonder of abyssal exploration through an interactive submersible showcase with real cockpit immersion.',
+      craft:
+        'Three.js / WebGL scenes featuring custom volumetric light beams, animated underwater caustics, and procedural WebAudio sonar telemetry.',
+      direction:
+        'Embrace deep pelagic silence—turquoise instrument accents, slow hull drift, and wide cinematic framing through the 180-degree acrylic dome.',
+      outcome:
+        'An atmospheric browser expedition that moves gracefully from engineering cutaway to first-person shipwreck discovery.',
+    },
     slides: [
       {
         src: '/projects/bathys/1.webp',
@@ -586,6 +688,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Mind2Canvas',
     year: '2026',
+    discipline: 'Editorial',
     liveUrl: 'https://mind2canvas.framer.website/',
     accentColor: '#FF75B5',
     accentTextColor: '#0F1116',
@@ -604,6 +707,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Design', icon: 'pen' },
       { label: 'MIND2CANVAS', subtitle: 'Art Collective', icon: 'image' },
     ],
+    directorsNotes: {
+      brief:
+        'Give an AI art collective a crisp, gallery-minded storefront that frames generated works with the taste and pacing of an independent print publication.',
+      craft:
+        'Editorial grid system with Framer Motion choreography, curated collection pathways, platform guides, and an inquiry flow tuned for commissions.',
+      direction:
+        'Let saturated artwork pop against stark white breathing room and restrained pink accents—never letting interface chrome compete with the canvas.',
+      outcome:
+        'A cohesive digital flagship that elevates generative illustration into intentional visual storytelling.',
+    },
     slides: [
       {
         src: '/projects/mind2canvas/1.webp',
@@ -647,6 +760,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: '3D Architecture',
     year: '2026',
+    discipline: 'Editorial',
     liveUrl: 'https://feelgoodstudio-3darchitecture.vercel.app/',
     accentColor: '#F5C451',
     accentTextColor: '#0F1116',
@@ -665,6 +779,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Exhibition', icon: 'building' },
       { label: 'WORLD WONDERS', subtitle: 'Interactive', icon: 'compass' },
     ],
+    directorsNotes: {
+      brief:
+        'Curate an interactive architectural exhibition spotlighting landmark engineering feats—from the 1889 Eiffel Tower to the Empire State Building and Burj Khalifa.',
+      craft:
+        'Three.js archival scenes with construction timeline scrubbers, annotated structural hotspots, day/night light controls, and VR inspection modes.',
+      direction:
+        'Treat every tower like a warm gold-accented monograph plate, balancing macro skyline presence with close-up riveted ironwork study.',
+      outcome:
+        'An educational exhibition experience that makes iconic structural history tangible across desktop and headset browsers.',
+    },
     slides: [
       {
         src: '/projects/3d-architecture/1.webp',
@@ -709,6 +833,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Lifestats',
     year: '2026',
+    discipline: 'Product Apps',
     liveUrl: 'https://feelgoodstudio-lifestats.vercel.app/',
     accentColor: '#7112fd',
     accentTextColor: '#FFFFFF',
@@ -727,6 +852,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Product App', icon: 'smartphone' },
       { label: 'LIFESTATS', subtitle: 'Wellness Suite', icon: 'heart' },
     ],
+    directorsNotes: {
+      brief:
+        'Unify daily activity, hydration, mood Sanctuary check-ins, and sleep analysis inside one calm, motivating wellness suite.',
+      craft:
+        'Next.js and React architecture backed by Firebase sync, modular preference toggles, milestone XP tracking, and dark-mode data visualizations.',
+      direction:
+        'Pair deep obsidian cards with crisp green-to-violet signal accents so personal metrics feel encouraging and calm rather than clinical.',
+      outcome:
+        'A cohesive daily companion turning fragmented health logs into a clear, customizable rhythm.',
+    },
     slides: [
       {
         src: '/projects/lifestats/1.webp',
@@ -762,6 +897,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Aura Stylist',
     year: '2026',
+    discipline: 'Product Apps',
     liveUrl: 'https://feelgoodstudio-aura-stylist.vercel.app/',
     accentColor: '#84B6FF',
     accentTextColor: '#0F1116',
@@ -780,6 +916,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Product & AI', icon: 'pen' },
       { label: 'AURA ATELIER', subtitle: 'Wardrobe App', icon: 'shirt' },
     ],
+    directorsNotes: {
+      brief:
+        'Design a personal wardrobe atelier that feels like flipping through a fashion lookbook while running smart, instant color pairing offline.',
+      craft:
+        'Offline-first PWA combining a custom CIELAB chromatic harmony engine, virtual closet wear-count tracking, capsule planner, and Gemini AI styling.',
+      direction:
+        'Balance refined serif editorial typography and airy ivory garment cards with soft sky-blue studio accents that keep colors true to life.',
+      outcome:
+        'A tactile wardrobe tool spanning 36+ cataloged pieces, instant mix-and-match outfits, and single-piece AI personal shopping.',
+    },
     slides: [
       {
         src: '/projects/aura-stylist/1.webp',
@@ -815,6 +961,7 @@ export const GRID_TILES: GridTileItem[] = [
     type: 'project',
     title: 'Lunara',
     year: '2026',
+    discipline: 'Product Apps',
     liveUrl: 'https://feelgoodstudio-lunara.vercel.app/',
     accentColor: '#E879F9',
     accentTextColor: '#0F1116',
@@ -833,6 +980,16 @@ export const GRID_TILES: GridTileItem[] = [
       { label: 'FEELGOOD STUDIO', subtitle: 'Mobile & Web', icon: 'sparkles' },
       { label: 'LUNARA SLEEP', subtitle: 'Bedtime App', icon: 'moon' },
     ],
+    directorsNotes: {
+      brief:
+        'Craft a peaceful bedtime ritual app that helps people wind down gently without harsh screens, noisy charts, or rigid productivity guilt.',
+      craft:
+        'React Native and Expo cross-platform build with an interactive circular bedtime dial, streak routine checklist, Luna AI insights, and layered ambient soundscapes.',
+      direction:
+        'Soft twilight plum gradients and luminous lavender highlights keep late-night interactions restful and legible in dark bedrooms.',
+      outcome:
+        'An approachable sleep companion uniting scheduling, coaching, and audio atmosphere inside one serene mobile-and-web rhythm.',
+    },
     slides: [
       {
         src: '/projects/lunara/1.webp',

@@ -1,12 +1,15 @@
-import { memo, useEffect, useState, type FocusEvent, type PointerEvent } from 'react'
+import { memo, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
 import { motion } from 'framer-motion'
 import { PLACEHOLDER_ICON_SRC, type GridTileItem } from '../data/gridData'
 import { preloadDrawerChunk, preloadProjectAssets } from '../utils/preload'
+import { playSoundCue } from '../utils/sound'
 
 interface GridTileProps {
   tile: GridTileItem
   isAboveFold: boolean
   isBlurredProject: boolean
+  isDimmedByFilter?: boolean
+  enableSharedLayout?: boolean
   isActiveProject: boolean
   isAboutOpen: boolean
   onProjectHoverStart: (id: string) => void
@@ -16,6 +19,13 @@ interface GridTileProps {
 }
 
 const LETTER_EASE = [0.22, 1, 0.36, 1] as const
+const EMBLEM_LAYOUT_SPRING = {
+  type: 'spring' as const,
+  stiffness: 340,
+  damping: 32,
+  mass: 0.85,
+}
+const MAX_TILT_DEG = 4.5
 
 function isFinePointer(e: PointerEvent<HTMLElement>): boolean {
   return e.pointerType === 'mouse' || e.pointerType === 'pen'
@@ -25,6 +35,8 @@ export const GridTile = memo(function GridTile({
   tile,
   isAboveFold,
   isBlurredProject,
+  isDimmedByFilter = false,
+  enableSharedLayout = true,
   isActiveProject,
   isAboutOpen,
   onProjectHoverStart,
@@ -33,12 +45,41 @@ export const GridTile = memo(function GridTile({
   onSelectProject,
 }: GridTileProps) {
   const [isLetterHovered, setIsLetterHovered] = useState(false)
+  const [isFilterHovered, setIsFilterHovered] = useState(false)
+  const [prefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  )
+
+  const tiltContainerRef = useRef<HTMLDivElement | null>(null)
+  const tiltRafRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (isAboutOpen) {
       setIsLetterHovered(false)
     }
   }, [isAboutOpen])
+
+  useEffect(() => {
+    return () => {
+      if (tiltRafRef.current !== null) {
+        window.cancelAnimationFrame(tiltRafRef.current)
+      }
+    }
+  }, [])
+
+  const resetTilt = () => {
+    if (tiltRafRef.current !== null) {
+      window.cancelAnimationFrame(tiltRafRef.current)
+      tiltRafRef.current = null
+    }
+    const el = tiltContainerRef.current
+    if (!el) return
+    el.style.setProperty('--fg-rx', '0deg')
+    el.style.setProperty('--fg-ry', '0deg')
+    el.style.setProperty('--fg-sheen', '0')
+  }
 
   if (tile.type === 'placeholder') {
     return (
@@ -60,7 +101,10 @@ export const GridTile = memo(function GridTile({
   if (tile.type === 'letter') {
     const handlePointerEnter = (e: PointerEvent<HTMLButtonElement>) => {
       preloadDrawerChunk()
-      if (isFinePointer(e)) setIsLetterHovered(true)
+      if (isFinePointer(e)) {
+        setIsLetterHovered(true)
+        playSoundCue('hover')
+      }
     }
 
     const handlePointerLeave = (e: PointerEvent<HTMLButtonElement>) => {
@@ -80,6 +124,7 @@ export const GridTile = memo(function GridTile({
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
       setIsLetterHovered(false)
+      playSoundCue('select')
       onSelectLetter(e.currentTarget)
     }
 
@@ -145,7 +190,10 @@ export const GridTile = memo(function GridTile({
     return (
       <button
         type="button"
-        onClick={(e) => onSelectProject(tile.id, e.currentTarget)}
+        onClick={(e) => {
+          playSoundCue('close')
+          onSelectProject(tile.id, e.currentTarget)
+        }}
         aria-label={`Close ${tile.title}`}
         aria-expanded={true}
         className="relative w-full h-full bg-white overflow-hidden flex items-center justify-center select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
@@ -167,14 +215,58 @@ export const GridTile = memo(function GridTile({
     )
   }
 
-  // Normal project image tile: blur siblings only, no scale/opacity/overlay
+  // Normal project image tile: blur siblings, subtle category dimming, GPU specular tilt
   const handleProjectEnter = (e: PointerEvent<HTMLButtonElement>) => {
     preloadProjectAssets(tile)
-    if (isFinePointer(e)) onProjectHoverStart(tile.id)
+    if (isFinePointer(e)) {
+      setIsFilterHovered(true)
+      onProjectHoverStart(tile.id)
+      playSoundCue('hover')
+    }
+  }
+
+  const handleProjectMove = (e: PointerEvent<HTMLButtonElement>) => {
+    if (
+      !isFinePointer(e) ||
+      prefersReducedMotion ||
+      isBlurredProject ||
+      (isDimmedByFilter && !isFilterHovered)
+    ) {
+      return
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return
+
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+    const rx = (0.5 - ny) * (MAX_TILT_DEG * 2)
+    const ry = (nx - 0.5) * (MAX_TILT_DEG * 2)
+    const sx = nx * 100
+    const sy = ny * 100
+
+    if (tiltRafRef.current !== null) {
+      window.cancelAnimationFrame(tiltRafRef.current)
+    }
+
+    tiltRafRef.current = window.requestAnimationFrame(() => {
+      const el = tiltContainerRef.current
+      if (!el) return
+      el.style.setProperty('--fg-rx', `${rx.toFixed(2)}deg`)
+      el.style.setProperty('--fg-ry', `${ry.toFixed(2)}deg`)
+      el.style.setProperty('--fg-sx', `${sx.toFixed(1)}%`)
+      el.style.setProperty('--fg-sy', `${sy.toFixed(1)}%`)
+      el.style.setProperty('--fg-sheen', '1')
+      tiltRafRef.current = null
+    })
   }
 
   const handleProjectLeave = (e: PointerEvent<HTMLButtonElement>) => {
-    if (isFinePointer(e)) onProjectHoverEnd(tile.id)
+    resetTilt()
+    if (isFinePointer(e)) {
+      setIsFilterHovered(false)
+      onProjectHoverEnd(tile.id)
+    }
   }
 
   const handleProjectFocus = () => {
@@ -182,37 +274,69 @@ export const GridTile = memo(function GridTile({
   }
 
   const sizes = tile.imageSizes ?? '(min-width: 1024px) 16vw, (min-width: 768px) 26vw, 40vw'
+  const shouldDim = isDimmedByFilter && !isFilterHovered
+  const shouldBlur = isBlurredProject || shouldDim
 
   return (
     <button
       type="button"
       onPointerEnter={handleProjectEnter}
+      onPointerMove={handleProjectMove}
       onPointerLeave={handleProjectLeave}
       onFocus={handleProjectFocus}
-      onClick={(e) => onSelectProject(tile.id, e.currentTarget)}
+      onClick={(e) => {
+        resetTilt()
+        playSoundCue('select')
+        onSelectProject(tile.id, e.currentTarget)
+      }}
       aria-label={`View ${tile.title}`}
       aria-expanded={false}
       className="relative w-full h-full bg-white overflow-hidden flex items-center justify-center p-4 sm:p-5 lg:p-6 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
     >
       <div
-        className={`${tile.imageSizeClass} flex items-center justify-center pointer-events-none`}
+        ref={tiltContainerRef}
+        style={{
+          transform: prefersReducedMotion
+            ? undefined
+            : 'perspective(800px) rotateX(var(--fg-rx, 0deg)) rotateY(var(--fg-ry, 0deg))',
+          opacity: shouldDim ? 0.32 : 1,
+        }}
+        className={`${tile.imageSizeClass} relative flex items-center justify-center pointer-events-none transition-[transform,opacity] duration-200 ease-out will-change-transform`}
       >
-        <picture className="w-full h-full flex items-center justify-center">
-          <source type="image/avif" srcSet={tile.imageAvifSrcSet} sizes={sizes} />
-          <source type="image/webp" srcSet={tile.imageWebpSrcSet} sizes={sizes} />
-          <img
-            src={tile.imageSrc}
-            alt={tile.imageAlt}
-            draggable={false}
-            loading={isAboveFold ? 'eager' : 'lazy'}
-            decoding="async"
-            fetchPriority={isAboveFold ? 'high' : 'auto'}
+        <motion.div
+          layoutId={enableSharedLayout ? `project-emblem-${tile.id}` : undefined}
+          transition={EMBLEM_LAYOUT_SPRING}
+          className="w-full h-full flex items-center justify-center"
+        >
+          <picture className="w-full h-full flex items-center justify-center">
+            <source type="image/avif" srcSet={tile.imageAvifSrcSet} sizes={sizes} />
+            <source type="image/webp" srcSet={tile.imageWebpSrcSet} sizes={sizes} />
+            <img
+              src={tile.imageSrc}
+              alt={tile.imageAlt}
+              draggable={false}
+              loading={isAboveFold ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={isAboveFold ? 'high' : 'auto'}
+              style={{
+                filter: shouldBlur ? 'blur(6px)' : 'blur(0px)',
+              }}
+              className="w-full h-full max-w-full max-h-full object-contain select-none transition-[filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[filter]"
+            />
+          </picture>
+        </motion.div>
+
+        {!prefersReducedMotion ? (
+          <span
+            aria-hidden="true"
             style={{
-              filter: isBlurredProject ? 'blur(6px)' : 'blur(0px)',
+              background:
+                'radial-gradient(circle at var(--fg-sx, 50%) var(--fg-sy, 50%), rgba(255,255,255,0.34), transparent 60%)',
+              opacity: 'var(--fg-sheen, 0)',
             }}
-            className="w-full h-full max-w-full max-h-full object-contain select-none transition-[filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[filter]"
+            className="absolute inset-0 pointer-events-none rounded-[6px] mix-blend-soft-light transition-opacity duration-200"
           />
-        </picture>
+        ) : null}
       </div>
     </button>
   )

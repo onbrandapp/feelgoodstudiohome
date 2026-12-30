@@ -3,6 +3,8 @@ import type { ProjectTileItem } from '../data/gridData'
 const preloadedUrls = new Set<string>()
 let projectDetailChunkPromise: Promise<unknown> | null = null
 let drawerChunkPromise: Promise<unknown> | null = null
+let indexChunkPromise: Promise<unknown> | null = null
+let commandPaletteChunkPromise: Promise<unknown> | null = null
 
 export function preloadProjectDetailChunk(): void {
   if (!projectDetailChunkPromise) {
@@ -16,6 +18,22 @@ export function preloadDrawerChunk(): void {
   if (!drawerChunkPromise) {
     drawerChunkPromise = import('../components/DrawerPanel').catch(() => {
       drawerChunkPromise = null
+    })
+  }
+}
+
+export function preloadIndexChunk(): void {
+  if (!indexChunkPromise) {
+    indexChunkPromise = import('../components/StudioIndexView').catch(() => {
+      indexChunkPromise = null
+    })
+  }
+}
+
+export function preloadCommandPaletteChunk(): void {
+  if (!commandPaletteChunkPromise) {
+    commandPaletteChunkPromise = import('../components/CommandPalette').catch(() => {
+      commandPaletteChunkPromise = null
     })
   }
 }

@@ -138,14 +138,15 @@ export function SlideLightbox({
                   onClick={() => setIsZoomed((zoomed) => !zoomed)}
                   aria-pressed={isZoomed}
                   aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
-                  className="h-9 px-2.5 sm:px-3 rounded-[3px] flex items-center gap-1.5 text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
+                  style={{ color: '#FFFFFF' }}
+                  className="h-9 px-2.5 sm:px-3 rounded-[3px] flex items-center gap-1.5 text-[#FFFFFF]/80 hover:text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
                 >
                   {isZoomed ? (
-                    <ZoomOut size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <ZoomOut size={16} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
                   ) : (
-                    <ZoomIn size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <ZoomIn size={16} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
                   )}
-                  <span className="hidden sm:inline font-sans text-[11px] font-medium tracking-[0.06em] uppercase">
+                  <span className="hidden sm:inline font-sans text-[11px] font-medium tracking-[0.06em] uppercase text-[#FFFFFF]">
                     {isZoomed ? 'Fit' : '100%'}
                   </span>
                 </button>
@@ -156,9 +157,10 @@ export function SlideLightbox({
                 type="button"
                 onClick={onClose}
                 aria-label="Close fullscreen viewer"
-                className="w-9 h-9 rounded-[3px] flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
+                style={{ color: '#FFFFFF' }}
+                className="w-9 h-9 rounded-[3px] flex items-center justify-center text-[#FFFFFF]/80 hover:text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
               >
-                <X size={20} strokeWidth={1.5} aria-hidden="true" />
+                <X size={20} strokeWidth={1.5} color="#FFFFFF" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -176,7 +178,7 @@ export function SlideLightbox({
               {isVideo ? (
                 <video
                   key={currentSlide.src}
-                  src={currentSlide.src}
+                  src={currentSlide.sources?.length ? undefined : currentSlide.src}
                   poster={currentSlide.poster}
                   controls
                   playsInline
@@ -184,7 +186,11 @@ export function SlideLightbox({
                   loop
                   aria-label={currentSlide.alt}
                   className="block m-auto max-w-[92vw] max-h-[calc(100dvh-160px)] w-auto h-auto rounded-[8px] shadow-2xl bg-black"
-                />
+                >
+                  {currentSlide.sources?.map((source) => (
+                    <source key={source.src} src={source.src} type={source.type} />
+                  ))}
+                </video>
               ) : (
                 <motion.img
                   key={currentSlide.src}
@@ -210,17 +216,19 @@ export function SlideLightbox({
                   type="button"
                   onClick={() => onChangeSlide((safeIndex - 1 + slides.length) % slides.length)}
                   aria-label="Previous frame"
-                  className="w-11 h-11 rounded-full bg-[#0F1116]/75 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
+                  style={{ color: '#FFFFFF' }}
+                  className="w-11 h-11 rounded-full bg-[#0F1116]/75 hover:bg-white/20 border border-white/15 text-[#FFFFFF] flex items-center justify-center absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
                 >
-                  <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <ChevronLeft size={20} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeSlide((safeIndex + 1) % slides.length)}
                   aria-label="Next frame"
-                  className="w-11 h-11 rounded-full bg-[#0F1116]/75 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
+                  style={{ color: '#FFFFFF' }}
+                  className="w-11 h-11 rounded-full bg-[#0F1116]/75 hover:bg-white/20 border border-white/15 text-[#FFFFFF] flex items-center justify-center absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00AEFF]"
                 >
-                  <ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <ChevronRight size={20} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
                 </button>
               </>
             ) : null}

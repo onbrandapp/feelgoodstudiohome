@@ -1,22 +1,26 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { MotionConfig, motion } from 'framer-motion'
+import { LayoutGroup, MotionConfig, motion } from 'framer-motion'
 import { track } from '@vercel/analytics'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { GridTile } from './components/GridTile'
+import { StudioUtilityBar } from './components/StudioUtilityBar'
 import { DRAWER_SPRING } from './constants/motion'
 import {
   ABOUT_DRAWER_CONTENT,
   GRID_TILES,
   PROJECT_TILES,
   STUDIO_FOOTER_LINKS,
+  type ProjectDiscipline,
 } from './data/gridData'
+import { preloadCommandPaletteChunk, preloadIndexChunk } from './utils/preload'
 import {
   buildRoutePath,
   DEFAULT_DOCUMENT_TITLE,
   parseRoute,
   type RouteState,
 } from './utils/routing'
+import { getInitialSoundEnabled, playSoundCue, setSoundEnabled } from './utils/sound'
 
 const ProjectDetailSection = lazy(() =>
   import('./components/ProjectDetailSection').then((m) => ({
@@ -27,6 +31,18 @@ const ProjectDetailSection = lazy(() =>
 const DrawerPanel = lazy(() =>
   import('./components/DrawerPanel').then((m) => ({
     default: m.DrawerPanel,
+  })),
+)
+
+const StudioIndexView = lazy(() =>
+  import('./components/StudioIndexView').then((m) => ({
+    default: m.StudioIndexView,
+  })),
+)
+
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
   })),
 )
 
@@ -97,6 +113,11 @@ export default function App() {
   )
   const [hasMountedAbout, setHasMountedAbout] = useState<boolean>(initialRoute.isAboutOpen)
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false)
+  const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false)
+  const [hasMountedCommand, setHasMountedCommand] = useState<boolean>(false)
+  const [viewMode, setViewMode] = useState<'grid' | 'index'>('grid')
+  const [activeDiscipline, setActiveDiscipline] = useState<ProjectDiscipline | 'All'>('All')
+  const [soundEnabled, setSoundEnabledState] = useState<boolean>(getInitialSoundEnabled)
   const [projectOpenNonce, setProjectOpenNonce] = useState<number>(0)
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('')
 
@@ -230,6 +251,73 @@ export default function App() {
     })
   }, [])
 
+  const handleSetViewMode = useCallback((nextMode: 'grid' | 'index') => {
+    setViewMode((current) => {
+      if (current === nextMode) return current
+      track('view_mode_changed', { mode: nextMode })
+      return nextMode
+    })
+  }, [])
+
+  const handleToggleViewMode = useCallback(() => {
+    setViewMode((current) => {
+      const next = current === 'grid' ? 'index' : 'grid'
+      playSoundCue('snap')
+      track('view_mode_changed', { mode: next })
+      return next
+    })
+  }, [])
+
+  const handleSelectDiscipline = useCallback((discipline: ProjectDiscipline | 'All') => {
+    setActiveDiscipline(discipline)
+    track('discipline_filtered', { discipline })
+    setLiveAnnouncement(
+      discipline === 'All'
+        ? 'Showing all 12 projects.'
+        : `Filtered portfolio to ${discipline}.`,
+    )
+  }, [])
+
+  const handleOpenCommand = useCallback(() => {
+    setIsLightboxOpen(false)
+    setHasMountedCommand(true)
+    setIsCommandOpen(true)
+    playSoundCue('open')
+    track('command_palette_opened')
+  }, [])
+
+  const handleCloseCommand = useCallback(() => {
+    setIsCommandOpen(false)
+    playSoundCue('close')
+  }, [])
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabledState((prev) => {
+      const next = !prev
+      setSoundEnabled(next)
+      track('studio_audio_toggled', { enabled: next })
+      setLiveAnnouncement(next ? 'Studio audio enabled.' : 'Studio audio muted.')
+      return next
+    })
+  }, [])
+
+  const handleSelectProjectFromCommand = useCallback(
+    (projectId: string) => {
+      clearHoverTimer()
+      setHoveredProjectId(null)
+      setIsAboutOpen(false)
+      setHasMountedProject(true)
+      shouldFocusDetailRef.current = true
+      setActiveProjectId(projectId)
+      pushRoute({ isAboutOpen: false, activeProjectId: projectId })
+      if (shouldUseInstantScrollToTop()) {
+        scrollToPageTop('auto')
+      }
+      setProjectOpenNonce((n) => n + 1)
+    },
+    [clearHoverTimer],
+  )
+
   // Normalize unknown /projects/... deep links to /
   useEffect(() => {
     const pathname = window.location.pathname
@@ -243,6 +331,7 @@ export default function App() {
     const onPopState = () => {
       const next = parseRoute(window.location.pathname)
       setIsLightboxOpen(false)
+      setIsCommandOpen(false)
       setHoveredProjectId(null)
       if (next.isAboutOpen) {
         setHasMountedAbout(true)
@@ -335,21 +424,39 @@ export default function App() {
   }, [activeProject])
 
   useEffect(() => {
-    if (!isAboutOpen && !isLightboxOpen) return
+    if (!isAboutOpen && !isLightboxOpen && !isCommandOpen) return
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = previousOverflow
     }
-  }, [isAboutOpen, isLightboxOpen])
+  }, [isAboutOpen, isLightboxOpen, isCommandOpen])
 
+  // Global Cmd/Ctrl+K command palette shortcut
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        if (isCommandOpen) {
+          handleCloseCommand()
+        } else {
+          handleOpenCommand()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isCommandOpen, handleOpenCommand, handleCloseCommand])
+
+  // Escape priority: Lightbox -> CommandPalette -> About drawer -> ProjectDetailSection
   useEffect(() => {
     if (!isAboutOpen && !activeProjectId) return
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
-      if (isLightboxOpen) return
+      if (isLightboxOpen || isCommandOpen) return
       if (isAboutOpen) {
         handleCloseAbout()
       } else if (activeProjectId) {
@@ -359,9 +466,16 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isAboutOpen, isLightboxOpen, activeProjectId, handleCloseAbout, handleCloseProject])
+  }, [
+    isAboutOpen,
+    isLightboxOpen,
+    isCommandOpen,
+    activeProjectId,
+    handleCloseAbout,
+    handleCloseProject,
+  ])
 
-  const isBackgroundInert = isAboutOpen || isLightboxOpen
+  const isBackgroundInert = isAboutOpen || isLightboxOpen || isCommandOpen
 
   return (
     <MotionConfig reducedMotion="user">
@@ -370,62 +484,101 @@ export default function App() {
       </div>
 
       <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-white">
-        <motion.main
-          aria-label="FeelGood Studio portfolio"
-          inert={isBackgroundInert || undefined}
-          animate={{
-            x: isAboutOpen && isDesktop ? 'min(40vw, 560px)' : 0,
-          }}
-          transition={DRAWER_SPRING}
-          className="w-full"
-        >
-          {hasMountedProject ? (
-            <Suspense fallback={null}>
-              <ProjectDetailSection
-                project={activeProject}
-                prevProject={prevProject}
-                nextProject={nextProject}
-                isAboutOpen={isAboutOpen}
-                sectionRef={projectDetailRef}
-                headerRef={detailHeaderRef}
-                onClose={handleCloseProject}
-                onSelectProject={handleNavigateProject}
-                onLightboxOpenChange={setIsLightboxOpen}
-              />
-            </Suspense>
-          ) : null}
-
-          <section
-            aria-label="FeelGood Studio portfolio grid"
-            onMouseLeave={handleGridMouseLeave}
-            className="grid w-full bg-[#E5E7EB] gap-px border-b border-[#E5E7EB] grid-cols-2 auto-rows-[minmax(185px,32dvh)] md:grid-cols-3 md:auto-rows-[minmax(240px,34dvh)] lg:grid-cols-5 lg:auto-rows-[50vh]"
+        <LayoutGroup>
+          <motion.main
+            aria-label="FeelGood Studio portfolio"
+            inert={isBackgroundInert || undefined}
+            animate={{
+              x: isAboutOpen && isDesktop ? 'min(40vw, 560px)' : 0,
+            }}
+            transition={DRAWER_SPRING}
+            className="w-full"
           >
-            {GRID_TILES.map((tile, index) => {
-              const isProject = tile.type === 'project'
-              const isActiveProject = isProject && activeProjectId === tile.id
-              const isBlurredProject =
-                isProject &&
-                !isActiveProject &&
-                hoveredProjectId !== null &&
-                hoveredProjectId !== tile.id
-
-              return (
-                <GridTile
-                  key={tile.id}
-                  tile={tile}
-                  isAboveFold={index < 10}
-                  isBlurredProject={isBlurredProject}
-                  isActiveProject={isActiveProject}
+            {hasMountedProject ? (
+              <Suspense fallback={null}>
+                <ProjectDetailSection
+                  project={activeProject}
+                  prevProject={prevProject}
+                  nextProject={nextProject}
                   isAboutOpen={isAboutOpen}
-                  onProjectHoverStart={handleProjectHoverStart}
-                  onProjectHoverEnd={handleProjectHoverEnd}
-                  onSelectLetter={handleSelectLetter}
-                  onSelectProject={handleSelectProjectFromGrid}
+                  isCommandOpen={isCommandOpen}
+                  enableSharedLayout={viewMode === 'grid' && isDesktop}
+                  sectionRef={projectDetailRef}
+                  headerRef={detailHeaderRef}
+                  onClose={handleCloseProject}
+                  onSelectProject={handleNavigateProject}
+                  onLightboxOpenChange={setIsLightboxOpen}
                 />
-              )
-            })}
-          </section>
-        </motion.main>
+              </Suspense>
+            ) : null}
+
+            {viewMode === 'index' ? (
+              <Suspense fallback={null}>
+                <StudioIndexView
+                  projects={PROJECT_TILES}
+                  activeProjectId={activeProjectId}
+                  activeDiscipline={activeDiscipline}
+                  onSelectDiscipline={handleSelectDiscipline}
+                  onSelectProject={handleSelectProjectFromGrid}
+                  onSwitchToGrid={() => handleSetViewMode('grid')}
+                />
+              </Suspense>
+            ) : (
+              <section
+                aria-label="FeelGood Studio portfolio grid"
+                onMouseLeave={handleGridMouseLeave}
+                className="grid w-full bg-[#E5E7EB] gap-px border-b border-[#E5E7EB] grid-cols-2 auto-rows-[minmax(185px,32dvh)] md:grid-cols-3 md:auto-rows-[minmax(240px,34dvh)] lg:grid-cols-5 lg:auto-rows-[50vh]"
+              >
+                {GRID_TILES.map((tile, index) => {
+                  const isProject = tile.type === 'project'
+                  const isActiveProject = isProject && activeProjectId === tile.id
+                  const isBlurredProject =
+                    isProject &&
+                    !isActiveProject &&
+                    hoveredProjectId !== null &&
+                    hoveredProjectId !== tile.id
+                  const isDimmedByFilter =
+                    isProject &&
+                    activeDiscipline !== 'All' &&
+                    tile.discipline !== activeDiscipline
+
+                  return (
+                    <GridTile
+                      key={tile.id}
+                      tile={tile}
+                      isAboveFold={index < 10}
+                      isBlurredProject={isBlurredProject}
+                      isDimmedByFilter={isDimmedByFilter}
+                      enableSharedLayout={viewMode === 'grid' && isDesktop}
+                      isActiveProject={isActiveProject}
+                      isAboutOpen={isAboutOpen}
+                      onProjectHoverStart={handleProjectHoverStart}
+                      onProjectHoverEnd={handleProjectHoverEnd}
+                      onSelectLetter={handleSelectLetter}
+                      onSelectProject={handleSelectProjectFromGrid}
+                    />
+                  )
+                })}
+              </section>
+            )}
+          </motion.main>
+        </LayoutGroup>
+
+        <StudioUtilityBar
+          viewMode={viewMode}
+          activeDiscipline={activeDiscipline}
+          isSoundEnabled={soundEnabled}
+          isHidden={isBackgroundInert}
+          onToggleViewMode={handleToggleViewMode}
+          onClearDiscipline={() => {
+            playSoundCue('snap')
+            handleSelectDiscipline('All')
+          }}
+          onToggleSound={handleToggleSound}
+          onOpenCommand={handleOpenCommand}
+          onPrefetchIndex={preloadIndexChunk}
+          onPrefetchCommand={preloadCommandPaletteChunk}
+        />
 
         {hasMountedAbout ? (
           <Suspense fallback={null}>
@@ -435,6 +588,24 @@ export default function App() {
               isMobile={isMobile}
               onClose={handleCloseAbout}
               footerLinks={STUDIO_FOOTER_LINKS}
+            />
+          </Suspense>
+        ) : null}
+
+        {hasMountedCommand ? (
+          <Suspense fallback={null}>
+            <CommandPalette
+              isOpen={isCommandOpen}
+              projects={PROJECT_TILES}
+              viewMode={viewMode}
+              activeDiscipline={activeDiscipline}
+              isSoundEnabled={soundEnabled}
+              onClose={handleCloseCommand}
+              onSelectProject={handleSelectProjectFromCommand}
+              onSelectDiscipline={handleSelectDiscipline}
+              onSetViewMode={handleSetViewMode}
+              onOpenAbout={() => handleSelectLetter(null)}
+              onToggleSound={handleToggleSound}
             />
           </Suspense>
         ) : null}

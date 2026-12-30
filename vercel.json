@@ -8,13 +8,20 @@
       ]
     },
     {
-      "source": "/projects/(.*)",
+      "source": "/og-emblems/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/projects/[^/]+/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     }
   ],
   "rewrites": [
+    { "source": "/projects/:slug", "destination": "/api/project-meta?slug=:slug" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

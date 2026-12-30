@@ -1,0 +1,828 @@
+export interface AboutDrawerContent {
+  id: string
+  eyebrow: string
+  headline: string
+  paragraphs: string[]
+}
+
+export type ProjectRoleIcon =
+  | 'box'
+  | 'sparkles'
+  | 'volume'
+  | 'compass'
+  | 'landmark'
+  | 'cpu'
+  | 'gauge'
+  | 'activity'
+  | 'pen'
+  | 'plane'
+  | 'layers'
+  | 'book'
+  | 'sun'
+  | 'film'
+  | 'crosshair'
+  | 'building'
+  | 'flame'
+  | 'bag'
+  | 'zap'
+  | 'award'
+  | 'globe'
+  | 'cloud'
+  | 'waves'
+  | 'anchor'
+  | 'palette'
+  | 'layout'
+  | 'image'
+  | 'smartphone'
+  | 'heart'
+  | 'shirt'
+  | 'moon'
+  | 'shield'
+
+export interface ProjectRoleItem {
+  label: string
+  subtitle?: string
+  icon: ProjectRoleIcon
+  href?: string
+}
+
+export type SlideFormat = 'standard' | 'hd' | 'classic' | 'widescreen' | 'ultrawide'
+
+export interface ProjectSlide {
+  src: string
+  alt: string
+  caption: string
+  kind?: 'image' | 'video'
+  poster?: string
+  format?: SlideFormat
+}
+
+export interface LetterTileItem {
+  id: string
+  type: 'letter'
+  letter: string
+  hoverLabel: string
+}
+
+export interface ProjectTileItem {
+  id: string
+  type: 'project'
+  title: string
+  year: string
+  liveUrl: string
+  accentColor: string
+  accentTextColor: string
+  imageSrc: string
+  imageAlt: string
+  imageSizeClass: string
+  slideFormat?: SlideFormat
+  techRoles: ProjectRoleItem[]
+  credits: ProjectRoleItem[]
+  slides: ProjectSlide[]
+}
+
+export interface PlaceholderTileItem {
+  id: string
+  type: 'placeholder'
+  label: string
+}
+
+export type GridTileItem =
+  | LetterTileItem
+  | ProjectTileItem
+  | PlaceholderTileItem
+
+export interface StudioFooterLink {
+  id: string
+  label: string
+  href: string
+  icon: 'email' | 'youtube' | 'x' | 'tiktok'
+  external?: boolean
+}
+
+export const PLACEHOLDER_ICON_SRC = '/Project%20Holder.svg'
+
+export const ABOUT_DRAWER_CONTENT: AboutDrawerContent = {
+  id: 'about',
+  eyebrow: 'About',
+  headline: 'A studio that thinks like a director.',
+  paragraphs: [
+    'FeelGood Studio builds interactive worlds, tactile digital products, and cinematic web experiences designed to hold attention without raising their voice. Every project begins with a single frame—what should this feel like before a visitor reads a single word?',
+    'Sitting between film direction, 3D craft, and modern front-end engineering, we partner with founders and creative teams who want more than a template. We obsess over pacing, spatial clarity, lighting, and the small physical details that make a screen feel alive.',
+    'From historical reconstructions and product drop environments to minimalist editorial flagships, our work turns complex stories into places people want to explore.',
+  ],
+}
+
+export const STUDIO_FOOTER_LINKS: StudioFooterLink[] = [
+  {
+    id: 'email',
+    label: 'Email FeelGood Studio',
+    href: 'mailto:feelgoodstudio2026@gmail.com',
+    icon: 'email',
+  },
+  {
+    id: 'youtube',
+    label: 'FeelGood Studio on YouTube',
+    href: 'https://www.youtube.com/@FeelGoodStudio2026',
+    icon: 'youtube',
+    external: true,
+  },
+  {
+    id: 'x',
+    label: 'FeelGood Studio on X',
+    href: 'https://x.com/feelgood2026',
+    icon: 'x',
+    external: true,
+  },
+  {
+    id: 'tiktok',
+    label: 'FeelGood Studio on TikTok',
+    href: 'https://www.tiktok.com/@feelgood.studio',
+    icon: 'tiktok',
+    external: true,
+  },
+]
+
+export const GRID_TILES: GridTileItem[] = [
+  // =========================================================================
+  // Page 1 — Row 1 (FEEL top)
+  // =========================================================================
+  {
+    id: 'letter-f',
+    type: 'letter',
+    letter: 'F',
+    hoverLabel: 'About',
+  },
+  {
+    id: 'project-colosseum',
+    type: 'project',
+    title: 'Lost Empires',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-lostempires.vercel.app/',
+    accentColor: '#aa8661',
+    accentTextColor: '#0F1116',
+    imageSrc: '/The%20Colosseum%20.png',
+    imageAlt: '3D sculptural model of the Roman Colosseum for Lost Empires',
+    imageSizeClass: 'w-[78%] h-[78%]',
+    slideFormat: 'hd',
+    techRoles: [
+      { label: 'WEBGL / THREE.JS', icon: 'box' },
+      { label: 'GPU SAND PARTICLES', icon: 'sparkles' },
+      { label: 'SPATIAL AUDIO', icon: 'volume' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Direction', icon: 'compass' },
+      { label: 'EPOCH ARCHIVE', subtitle: 'Interactive World', icon: 'landmark' },
+    ],
+    slides: [
+      {
+        src: '/projects/lostempires/reel.mp4',
+        poster: '/projects/lostempires/reel-poster.webp',
+        kind: 'video',
+        format: 'hd',
+        alt: 'EPOCH Lost Empires 1080p60 showcase reel preview',
+        caption: 'Showcase Reel — EPOCH Lost Empires',
+      },
+      {
+        src: '/projects/lostempires/1.webp',
+        format: 'classic',
+        alt: 'EPOCH Lost Empires grand gallery hero with gilded frames for Egypt, Persia, Rome, and Greece',
+        caption: 'Grand Gallery — Echoes Beyond the Frame',
+      },
+      {
+        src: '/projects/lostempires/2.webp',
+        format: 'hd',
+        alt: 'EPOCH World 01/04 Egypt featuring the Great Sphinx and Pyramids of the Giza Plateau',
+        caption: 'World 01/04 — Egypt · The Giza Plateau',
+      },
+      {
+        src: '/projects/lostempires/3.webp',
+        format: 'hd',
+        alt: 'EPOCH World 02/04 Persia featuring The Gate of All Nations at Persepolis',
+        caption: 'World 02/04 — Persia · The Gate of All Nations',
+      },
+      {
+        src: '/projects/lostempires/4.webp',
+        format: 'hd',
+        alt: 'EPOCH World 03/04 Rome featuring The Flavian Amphitheatre Colosseum',
+        caption: 'World 03/04 — Rome · The Flavian Amphitheatre',
+      },
+      {
+        src: '/projects/lostempires/5.webp',
+        format: 'hd',
+        alt: 'EPOCH World 04/04 Greece featuring the Parthenon on the Acropolis of Athens',
+        caption: 'World 04/04 — Greece · The Acropolis of Athens',
+      },
+      {
+        src: '/projects/lostempires/6.webp',
+        format: 'hd',
+        alt: 'EPOCH Passage 05/06 The Ancient Gateway leading to the Sand Monuments Archive',
+        caption: 'Passage 05/06 — The Ancient Gateway',
+      },
+    ],
+  },
+  {
+    id: 'project-f16',
+    type: 'project',
+    title: 'Falcon F-16',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-f16.vercel.app/',
+    accentColor: '#6b6e73',
+    accentTextColor: '#FFFFFF',
+    imageSrc: '/f16.png',
+    imageAlt: 'F-16 Fighting Falcon aircraft model',
+    imageSizeClass: 'w-[88%] h-[88%]',
+    techRoles: [
+      { label: 'REACT / THREE.JS', icon: 'cpu' },
+      { label: 'FLIGHT PHYSICS HUD', icon: 'gauge' },
+      { label: 'INTERACTIVE CHARTS', icon: 'activity' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Design & Dev', icon: 'pen' },
+      { label: 'AEROSPACE STUDY', subtitle: '3D Showcase', icon: 'plane' },
+    ],
+    slides: [
+      {
+        src: '/projects/f16/1.webp',
+        alt: 'Falcon F-16 operational history chapter with aircraft in dark storm clouds and HUD readouts',
+        caption: '04 Operational History — Proven Where It Mattered',
+      },
+      {
+        src: '/projects/f16/2.webp',
+        alt: 'Falcon F-16 supersonic performance modal showing sunset vapor cone shockwave',
+        caption: '05 Tactical Capability — Supersonic Performance',
+      },
+      {
+        src: '/projects/f16/3.webp',
+        alt: 'Falcon F-16 interactive turn rate versus airspeed flight-envelope telemetry chart',
+        caption: '03 Turn Performance — Corner Speed Simulator',
+      },
+      {
+        src: '/projects/f16/4.webp',
+        alt: 'Falcon F-16 block comparison matrix modal comparing five decades of airframe variants',
+        caption: '05 Block Comparison — Five Decades Side by Side',
+      },
+    ],
+  },
+  {
+    id: 'letter-e-1',
+    type: 'letter',
+    letter: 'E',
+    hoverLabel: 'About',
+  },
+  {
+    id: 'project-feelgood-mark',
+    type: 'project',
+    title: 'FeelGood',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-storytelling.vercel.app/',
+    accentColor: '#ffee44',
+    accentTextColor: '#0F1116',
+    imageSrc: '/transparent.png',
+    imageAlt: 'FeelGood Studio oo smiley mark with blue and yellow arc',
+    imageSizeClass: 'w-[64%] h-[64%]',
+    techRoles: [
+      { label: 'SPATIAL CANVAS', icon: 'layers' },
+      { label: '5-CHAPTER STORY', icon: 'book' },
+      { label: 'DAYLIGHT ENGINE', icon: 'sun' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Creative Tech', icon: 'sparkles' },
+      { label: 'INTERACTIVE FILM', subtitle: 'Direction', icon: 'film' },
+    ],
+    slides: [
+      {
+        src: '/projects/storytelling/1.webp',
+        alt: 'FeelGood Studio storytelling intro screen displaying the oo smile logo and Enter Experience button',
+        caption: 'Intro — From Intuition to Experience',
+      },
+      {
+        src: '/projects/storytelling/2.webp',
+        alt: 'Chapter 01 The Blank Canvas sunlit modern studio gallery with wall logo',
+        caption: 'CH.01 — The Blank Canvas',
+      },
+      {
+        src: '/projects/storytelling/3.webp',
+        alt: 'Chapter 02 Form and Aesthetic design room with color swatches and widescreen wireframes',
+        caption: 'CH.02 — Form & Aesthetic',
+      },
+      {
+        src: '/projects/storytelling/4.webp',
+        alt: 'Chapter 04 Exhibition Hall featuring the Neo-Sector interactive spatial exhibit card',
+        caption: 'CH.04 — The Worlds We Built',
+      },
+      {
+        src: '/projects/storytelling/5.webp',
+        alt: 'Chapter 05 The Pavilion glass architectural studio overlooking a reflecting pool',
+        caption: 'CH.05 — The Pavilion',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // Page 1 — Row 2 (FEEL bottom)
+  // =========================================================================
+  {
+    id: 'project-forma',
+    type: 'project',
+    title: 'Forma',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-forma.vercel.app/',
+    accentColor: '#4CE0FF',
+    accentTextColor: '#0F1116',
+    imageSrc: '/Forma.png',
+    imageAlt: 'Architectural blue-roofed timber pagoda for Forma',
+    imageSizeClass: 'w-[78%] h-[78%]',
+    techRoles: [
+      { label: 'THREE.JS / 3D', icon: 'box' },
+      { label: 'BLUEPRINT LAYERS', icon: 'compass' },
+      { label: 'PRECISION HUD', icon: 'crosshair' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Visualization', icon: 'building' },
+      { label: 'WINTER PAVILION', subtitle: 'Spatial Study', icon: 'layers' },
+    ],
+    slides: [
+      {
+        src: '/projects/forma/intro-1.webp',
+        format: 'ultrawide',
+        alt: 'Forma loading screen preparing viewport for Study 01 Structure to Atmosphere',
+        caption: 'Intro — Structure Loaded · Preparing Viewport',
+      },
+      {
+        src: '/projects/forma/intro-2.webp',
+        format: 'ultrawide',
+        alt: 'Forma 01 Three-Quarter Approach showing Silent Monolith in Winter Solitude pavilion over frozen reflective water',
+        caption: '01 Three-Quarter Approach — Silent Monolith in Winter Solitude',
+      },
+      {
+        src: '/projects/forma/1.webp',
+        alt: 'Forma atmospheric winter pavilion architectural visualization reflected in dark water',
+        caption: 'Study 01 — 04 Atmosphere',
+      },
+      {
+        src: '/projects/forma/2.webp',
+        alt: 'Forma interactive blueprint and material scanline overlay dissecting the winter pavilion',
+        caption: 'Study 01 — 02 Material Scanline',
+      },
+      {
+        src: '/projects/forma/3.webp',
+        alt: 'Forma Inside the Design interactive ground plan highlighting circulation and lighting',
+        caption: 'Study 02 — Ground Plan Experience Layer',
+      },
+      {
+        src: '/projects/forma/4.webp',
+        alt: 'Forma commissions and contact interface with global studio timezones and brief form',
+        caption: 'Commissions — Global Atelier Brief',
+      },
+    ],
+  },
+  {
+    id: 'letter-e-2',
+    type: 'letter',
+    letter: 'E',
+    hoverLabel: 'About',
+  },
+  {
+    id: 'project-immersive',
+    type: 'project',
+    title: 'Immersive World',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-portfolio.vercel.app/',
+    accentColor: '#FFB07C',
+    accentTextColor: '#0F1116',
+    imageSrc: '/immersive.png',
+    imageAlt: 'Cloud Courier character on a futuristic hoverboard for Immersive World',
+    imageSizeClass: 'w-[78%] h-[78%]',
+    slideFormat: 'standard',
+    techRoles: [
+      { label: 'THREE.JS / WEBGL', icon: 'box' },
+      { label: '3D WORLD ENGINE', icon: 'globe' },
+      { label: 'DIRECT NAV MODE', icon: 'compass' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: '3D Portfolio', icon: 'sparkles' },
+      { label: 'CLOUD COURIER', subtitle: 'Interactive', icon: 'cloud' },
+    ],
+    slides: [
+      {
+        src: '/projects/immersive/1.webp',
+        alt: 'Cloud Courier FeelGood Studio interactive 3D portfolio hero landing screen',
+        caption: 'Hero — Cloud Courier World',
+      },
+      {
+        src: '/projects/immersive/5.webp',
+        alt: 'Cloud Courier 3D world view hoverboarding down the blossom-lined courtyard toward the Projects pavilion',
+        caption: '3D World — Hoverboard Plaza',
+        format: 'ultrawide',
+      },
+      {
+        src: '/projects/immersive/6.webp',
+        alt: 'Inside the Cloud Courier 3D Projects Gallery showcasing F-16 Falcon, Lost Empires, and app exhibits',
+        caption: '3D Gallery — Interactive Exhibition Hall',
+        format: 'ultrawide',
+      },
+      {
+        src: '/projects/immersive/7.webp',
+        alt: 'Interactive project exhibition modal for Lunara displayed inside the 3D gallery',
+        caption: 'Exhibition — Project Case Preview',
+        format: 'ultrawide',
+      },
+      {
+        src: '/projects/immersive/2.webp',
+        alt: 'Direct Navigation drawer listing destinations and projects 01 through 07',
+        caption: 'Navigation — Direct Mode Drawer',
+      },
+      {
+        src: '/projects/immersive/3.webp',
+        alt: 'About FeelGood Studio modal highlighting capabilities and studio metrics',
+        caption: 'About — Crafting Digital Worlds',
+      },
+      {
+        src: '/projects/immersive/4.webp',
+        alt: 'Post Office Cloud Courier Dispatch contact modal with project inquiry form',
+        caption: 'Contact — Cloud Courier Post Office',
+      },
+    ],
+  },
+  {
+    id: 'project-underground',
+    type: 'project',
+    title: 'Dream Big',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-basketball.vercel.app/',
+    accentColor: '#FF5A36',
+    accentTextColor: '#0F1116',
+    imageSrc: '/basketball.png',
+    imageAlt: 'Official leather basketball representing the Dream Big experience',
+    imageSizeClass: 'w-[66%] h-[66%]',
+    techRoles: [
+      { label: 'SCROLL CANVAS', icon: 'flame' },
+      { label: 'PRODUCT DROP UI', icon: 'bag' },
+      { label: 'MOTION DIRECTION', icon: 'zap' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Art Direction', icon: 'sparkles' },
+      { label: 'HERO 1 EDITION', subtitle: 'Pre-Order', icon: 'award' },
+    ],
+    slides: [
+      {
+        src: '/projects/basketball/1.webp',
+        alt: 'Dream Big Hero 1 hero view on a rain-slicked Chicago skyline streetball court at dusk',
+        caption: 'Hero — Elevate Your Flight',
+      },
+      {
+        src: '/projects/basketball/2.webp',
+        alt: 'Dream Big scroll sequence transitioning to the glowing NitroFire basketball shoe in embers',
+        caption: 'Scroll Sequence — NitroFire Emergence',
+      },
+      {
+        src: '/projects/basketball/3.webp',
+        alt: 'Dream Big peak flame eruption showcasing the Hero 1 sneaker surrounded by sparks and debris',
+        caption: 'Flame Series — Full NitroFire Reveal',
+      },
+      {
+        src: '/projects/basketball/4.webp',
+        alt: 'Dream Big limited edition pre-order reservation modal with size grid and pricing',
+        caption: 'Limited Drop — Pre-Order Reservation',
+      },
+    ],
+  },
+  {
+    id: 'letter-l',
+    type: 'letter',
+    letter: 'L',
+    hoverLabel: 'About',
+  },
+
+  // =========================================================================
+  // Page 2 — Row 3 (GOOD top)
+  // =========================================================================
+  {
+    id: 'project-bathys',
+    type: 'project',
+    title: 'Bathys',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-bathys.vercel.app/',
+    accentColor: '#2EE6C5',
+    accentTextColor: '#0F1116',
+    imageSrc: '/Bathys.png',
+    imageAlt: '3D blue deep-sea exploration submersible for Bathys',
+    imageSizeClass: 'w-[76%] h-[76%]',
+    slideFormat: 'ultrawide',
+    techRoles: [
+      { label: 'THREE.JS / WEBGL', icon: 'box' },
+      { label: 'CUSTOM CAUSTICS', icon: 'waves' },
+      { label: 'WEBAUDIO SONAR', icon: 'volume' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: '3D Direction', icon: 'compass' },
+      { label: 'MK-IV ABYSSAL', subtitle: 'Submersible', icon: 'anchor' },
+    ],
+    slides: [
+      {
+        src: '/projects/bathys/1.webp',
+        alt: 'Bathys Mk-IV Abyssal deep-sea submersible hero scene with glowing floodlight beam',
+        caption: 'I Vessel — Piloted Deep-Sea Craft',
+      },
+      {
+        src: '/projects/bathys/2.webp',
+        alt: 'Bathys 180-degree optical acrylic bow viewport revealing the illuminated flight deck',
+        caption: 'II Viewport — 180° Optical Acrylic Dome',
+      },
+      {
+        src: '/projects/bathys/3.webp',
+        alt: 'Bathys dual-deck composite hull side profile cruising over abyssal terrain',
+        caption: 'III Hull — Dual-Deck Composite Architecture',
+      },
+      {
+        src: '/projects/bathys/4.webp',
+        alt: 'Bathys deep-sea dive mode piloting toward a sunken shipwreck and marine life',
+        caption: 'IV Dive — Shipwreck Exploration',
+      },
+      {
+        src: '/projects/bathys/5.webp',
+        alt: 'Bathys first-person cockpit view with sonar radar, gauges, and deep-sea fish',
+        caption: 'IV Dive — Cockpit Sonar Telemetry',
+      },
+    ],
+  },
+  {
+    id: 'letter-g',
+    type: 'letter',
+    letter: 'G',
+    hoverLabel: 'About',
+  },
+  {
+    id: 'project-mind2canvas',
+    type: 'project',
+    title: 'Mind2Canvas',
+    year: '2026',
+    liveUrl: 'https://mind2canvas.framer.website/',
+    accentColor: '#FF75B5',
+    accentTextColor: '#0F1116',
+    imageSrc: '/mind2canvas.png',
+    imageAlt: 'Mind2Canvas monogram mark',
+    imageSizeClass: 'w-[54%] h-[54%]',
+    slideFormat: 'standard',
+    techRoles: [
+      { label: 'FRAMER MOTION', icon: 'sparkles' },
+      { label: 'AI CURATION', icon: 'palette' },
+      { label: 'EDITORIAL GRID', icon: 'layout' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Design', icon: 'pen' },
+      { label: 'MIND2CANVAS', subtitle: 'Art Collective', icon: 'image' },
+    ],
+    slides: [
+      {
+        src: '/projects/mind2canvas/1.webp',
+        alt: 'Mind2Canvas hero page with graphite pencil sketch collage and editorial typography',
+        caption: 'Home — Turning Words into Worlds',
+        format: 'ultrawide',
+      },
+      {
+        src: '/projects/mind2canvas/2.webp',
+        alt: 'Mind2Canvas Collections subpage hero featuring dragon and flag artwork',
+        caption: 'Collections — Curated Visual Series',
+        format: 'ultrawide',
+      },
+      {
+        src: '/projects/mind2canvas/3.webp',
+        alt: 'Mind2Canvas How it works page with bold split orange and blue portrait artwork',
+        caption: 'How It Works — AI Generation Process',
+        format: 'ultrawide',
+      },
+      {
+        src: '/projects/mind2canvas/4.webp',
+        alt: 'Mind2Canvas showcase strip of AI generation platforms alongside Frequently Asked Questions',
+        caption: 'Platforms — Curated AI Tools & FAQ',
+      },
+      {
+        src: '/projects/mind2canvas/5.webp',
+        alt: 'Mind2Canvas dark Get In Touch page with rainbow feather eye artwork and contact form',
+        caption: 'Contact — Get In Touch',
+      },
+    ],
+  },
+  {
+    id: 'letter-o-1',
+    type: 'letter',
+    letter: 'O',
+    hoverLabel: 'About',
+  },
+  {
+    id: 'project-3d-architecture',
+    type: 'project',
+    title: '3D Architecture',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-3darchitecture.vercel.app/',
+    accentColor: '#F5C451',
+    accentTextColor: '#0F1116',
+    imageSrc: '/3D-Architecture.png',
+    imageAlt: '3D archival model of the Eiffel Tower for 3D Architecture',
+    imageSizeClass: 'w-[72%] h-[72%]',
+    slideFormat: 'hd',
+    techRoles: [
+      { label: 'THREE.JS / 3D', icon: 'box' },
+      { label: 'ARCHIVAL SCENES', icon: 'landmark' },
+      { label: 'LIGHT & VR MODES', icon: 'sun' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Exhibition', icon: 'building' },
+      { label: 'WORLD WONDERS', subtitle: 'Interactive', icon: 'compass' },
+    ],
+    slides: [
+      {
+        src: '/projects/3d-architecture/1.webp',
+        alt: '3D Architecture exhibition of the Eiffel Tower 1889 overlooking Champ-de-Mars',
+        caption: 'Paris 1889 — The 300-Meter Tower',
+      },
+      {
+        src: '/projects/3d-architecture/2.webp',
+        alt: 'Close-up archival ironwork inspection of the Eiffel Tower with timeline scrubber',
+        caption: 'Close-Up — Riveted Ironwork Study',
+      },
+      {
+        src: '/projects/3d-architecture/3.webp',
+        alt: 'Interactive Eiffel Tower hotspot highlighting the Frieze of 72 French Scientists',
+        caption: 'Hotspot — Frieze of 72 Scientists',
+      },
+      {
+        src: '/projects/3d-architecture/4.webp',
+        alt: '3D Architecture exhibition view of Burj Khalifa 2010 buttressed core skyscraper',
+        caption: 'Dubai 2010 — Burj Khalifa',
+      },
+      {
+        src: '/projects/3d-architecture/5.webp',
+        alt: '3D Architecture exhibition view of the Empire State Building 1931 skyline',
+        caption: 'New York 1931 — Empire State Building',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // Page 2 — Row 4 (GOOD bottom)
+  // =========================================================================
+  {
+    id: 'letter-o-2',
+    type: 'letter',
+    letter: 'O',
+    hoverLabel: 'About',
+  },
+  {
+    id: 'project-lifestats',
+    type: 'project',
+    title: 'Lifestats',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-lifestats.vercel.app/',
+    accentColor: '#7112fd',
+    accentTextColor: '#FFFFFF',
+    imageSrc: '/Lifestats.png',
+    imageAlt: 'Lifestats app icon with bold serif L',
+    imageSizeClass: 'w-[84%] h-[84%]',
+    slideFormat: 'standard',
+    techRoles: [
+      { label: 'NEXT.JS / REACT', icon: 'cpu' },
+      { label: 'HEALTH & SLEEP UI', icon: 'activity' },
+      { label: 'FIREBASE SYNC', icon: 'zap' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Product App', icon: 'smartphone' },
+      { label: 'LIFESTATS', subtitle: 'Wellness Suite', icon: 'heart' },
+    ],
+    slides: [
+      {
+        src: '/projects/lifestats/1.webp',
+        alt: 'Lifestats green-to-violet-to-magenta gradient landing screen with sign-in CTA',
+        caption: 'Landing — Track Your Life, The Easy Way',
+        format: 'hd',
+      },
+      {
+        src: '/projects/lifestats/2.webp',
+        alt: 'Lifestats Milestones and Challenges tracker showing hydration and step goals',
+        caption: 'Milestones — Challenges & XP Progress',
+      },
+      {
+        src: '/projects/lifestats/3.webp',
+        alt: 'Lifestats dark-mode calendar schedule and daily water, step, and calorie targets',
+        caption: 'Planning — Calendar & Daily Targets',
+      },
+      {
+        src: '/projects/lifestats/4.webp',
+        alt: 'Lifestats sleep check-in modal capturing quality, bedtime, energy, and mood',
+        caption: 'Dreamscape — Sleep Analysis Check-In',
+      },
+      {
+        src: '/projects/lifestats/5.webp',
+        alt: 'Lifestats preferences and settings view toggling dark mode, Sanctuary, and sleep modules',
+        caption: 'Preferences — Modular App Settings',
+      },
+    ],
+  },
+  {
+    id: 'project-aura-stylist',
+    type: 'project',
+    title: 'Aura Stylist',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-aura-stylist.vercel.app/',
+    accentColor: '#84B6FF',
+    accentTextColor: '#0F1116',
+    imageSrc: '/Aura-Stylist.png',
+    imageAlt: 'Aura Stylist hanger and celestial rings emblem',
+    imageSizeClass: 'w-[56%] h-[56%]',
+    slideFormat: 'standard',
+    techRoles: [
+      { label: 'GEMINI AI STYLIST', icon: 'sparkles' },
+      { label: 'CIELAB COLOR ENGINE', icon: 'palette' },
+      { label: 'OFFLINE-FIRST PWA', icon: 'smartphone' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Product & AI', icon: 'pen' },
+      { label: 'AURA ATELIER', subtitle: 'Wardrobe App', icon: 'shirt' },
+    ],
+    slides: [
+      {
+        src: '/projects/aura-stylist/1.webp',
+        alt: 'Aura Stylist Capsule Studio mix-and-match silhouette rack with chromatic harmony panel',
+        caption: 'Studio — Mix-and-Match Silhouette Rack',
+        format: 'hd',
+      },
+      {
+        src: '/projects/aura-stylist/2.webp',
+        alt: 'Aura Stylist Virtual Wardrobe Closet showing 15 cataloged garments and wear counts',
+        caption: 'Closet — Virtual Wardrobe Inventory',
+      },
+      {
+        src: '/projects/aura-stylist/3.webp',
+        alt: 'Aura Stylist Editorial Lookbook and Planner with curated five-piece ensembles',
+        caption: 'Lookbook — Editorial Capsule Planner',
+      },
+      {
+        src: '/projects/aura-stylist/4.webp',
+        alt: 'Aura Stylist Style and Shop AI personal shopper building looks around one piece',
+        caption: 'Style & Shop — AI Personal Shopper',
+      },
+    ],
+  },
+  {
+    id: 'project-lunara',
+    type: 'project',
+    title: 'Lunara',
+    year: '2026',
+    liveUrl: 'https://feelgoodstudio-lunara.vercel.app/',
+    accentColor: '#E879F9',
+    accentTextColor: '#0F1116',
+    imageSrc: '/Lunara.png',
+    imageAlt: 'Lunara crescent moon and stars app icon',
+    imageSizeClass: 'w-[56%] h-[56%]',
+    slideFormat: 'widescreen',
+    techRoles: [
+      { label: 'REACT NATIVE / EXPO', icon: 'smartphone' },
+      { label: 'AI SLEEP COACH', icon: 'sparkles' },
+      { label: 'SLEEP SOUNDSCAPES', icon: 'volume' },
+    ],
+    credits: [
+      { label: 'FEELGOOD STUDIO', subtitle: 'Mobile & Web', icon: 'sparkles' },
+      { label: 'LUNARA SLEEP', subtitle: 'Bedtime App', icon: 'moon' },
+    ],
+    slides: [
+      {
+        src: '/projects/lunara/1.webp',
+        alt: 'Lunara Sleep Time screen with interactive bedtime and wake-up dial and reminder controls',
+        caption: 'Sleep Time — Interactive Bedtime Dial',
+        format: 'hd',
+      },
+      {
+        src: '/projects/lunara/2.webp',
+        alt: 'Lunara Wind down screen with nightly routine checklist and streak progress ring',
+        caption: 'Wind Down — Nightly Routine Checklist',
+      },
+      {
+        src: '/projects/lunara/3.webp',
+        alt: 'Lunara Insights screen with 7-day and 30-day range selector and Luna sleep coach actions',
+        caption: 'Insights — Luna AI Sleep Coach',
+      },
+      {
+        src: '/projects/lunara/4.webp',
+        alt: 'Lunara Sleep sounds screen with ambient soundscape cards and playback timer controls',
+        caption: 'Sleep Sounds — Ambient Soundscapes',
+      },
+      {
+        src: '/projects/lunara/5.webp',
+        alt: 'Lunara Profile screen showing sleep goals, target bedtime, wake-up time, and reminders',
+        caption: 'Profile — Sleep Goals & Reminders',
+      },
+    ],
+  },
+  {
+    id: 'letter-d',
+    type: 'letter',
+    letter: 'D',
+    hoverLabel: 'About',
+  },
+]
+
+export const PROJECT_TILES: ProjectTileItem[] = GRID_TILES.filter(
+  (tile): tile is ProjectTileItem => tile.type === 'project',
+)

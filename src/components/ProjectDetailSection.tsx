@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity,
@@ -52,6 +52,7 @@ interface ProjectDetailSectionProps {
   project: ProjectTileItem | null
   prevProject: ProjectTileItem | null
   nextProject: ProjectTileItem | null
+  sectionRef?: RefObject<HTMLElement | null>
   onClose: () => void
   onSelectProject: (projectId: string) => void
 }
@@ -411,6 +412,7 @@ export function ProjectDetailSection({
   project,
   prevProject,
   nextProject,
+  sectionRef,
   onClose,
   onSelectProject,
 }: ProjectDetailSectionProps) {
@@ -553,12 +555,14 @@ export function ProjectDetailSection({
       {project ? (
         <motion.section
           key="project-detail-shell"
+          ref={sectionRef}
+          tabIndex={-1}
           aria-label={`${project.title} project details`}
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-          className="w-full overflow-hidden border-b border-[#DEDEDE] bg-white"
+          className="w-full overflow-hidden border-b border-[#DEDEDE] bg-white outline-none"
         >
           {/* Desktop Header Bar */}
           <header className="hidden lg:flex h-[clamp(96px,6vw,136px)] w-full border-b border-[#DEDEDE] bg-white">

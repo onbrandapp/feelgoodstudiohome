@@ -27,12 +27,36 @@ function useMediaQuery(query: string): boolean {
   return matches
 }
 
+function shouldUseInstantScrollToTop(): boolean {
+  if (typeof window === 'undefined') return true
+  return (
+    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+function scrollToPageTop(behavior: ScrollBehavior) {
+  if (typeof window === 'undefined') return
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior })
+  } catch {
+    window.scrollTo(0, 0)
+  }
+  if (behavior === 'auto') {
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+  }
+}
+
 export default function App() {
   const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null)
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
+  const [projectOpenNonce, setProjectOpenNonce] = useState<number>(0)
 
   const lastFocusedTileRef = useRef<HTMLElement | null>(null)
+  const projectDetailRef = useRef<HTMLElement | null>(null)
   const hoverClearTimerRef = useRef<number | null>(null)
 
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -105,16 +129,21 @@ export default function App() {
       setHoveredProjectId(null)
       lastFocusedTileRef.current = trigger
 
-      setActiveProjectId((current) => {
-        if (current === projectId) {
-          return null
-        }
-        setIsAboutOpen(false)
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-        return projectId
-      })
+      if (activeProjectId === projectId) {
+        setActiveProjectId(null)
+        return
+      }
+
+      trigger?.blur()
+      setIsAboutOpen(false)
+      setActiveProjectId(projectId)
+
+      if (shouldUseInstantScrollToTop()) {
+        scrollToPageTop('auto')
+      }
+      setProjectOpenNonce((n) => n + 1)
     },
-    [clearHoverTimer],
+    [activeProjectId, clearHoverTimer],
   )
 
   const handleNavigateProject = useCallback(
@@ -122,6 +151,12 @@ export default function App() {
       clearHoverTimer()
       setHoveredProjectId(null)
       setActiveProjectId(projectId)
+      if (window.scrollY > 8) {
+        if (shouldUseInstantScrollToTop()) {
+          scrollToPageTop('auto')
+        }
+        setProjectOpenNonce((n) => n + 1)
+      }
     },
     [clearHoverTimer],
   )
@@ -133,6 +168,37 @@ export default function App() {
   useEffect(() => {
     return () => clearHoverTimer()
   }, [clearHoverTimer])
+
+  useEffect(() => {
+    if (projectOpenNonce === 0) return
+
+    const useInstant = shouldUseInstantScrollToTop()
+    let raf2: number | null = null
+
+    const raf1 = window.requestAnimationFrame(() => {
+      scrollToPageTop(useInstant ? 'auto' : 'smooth')
+      projectDetailRef.current?.focus({ preventScroll: true })
+
+      if (useInstant) {
+        raf2 = window.requestAnimationFrame(() => {
+          if (
+            window.scrollY > 0 ||
+            document.documentElement.scrollTop > 0 ||
+            document.body.scrollTop > 0
+          ) {
+            scrollToPageTop('auto')
+          }
+        })
+      }
+    })
+
+    return () => {
+      window.cancelAnimationFrame(raf1)
+      if (raf2 !== null) {
+        window.cancelAnimationFrame(raf2)
+      }
+    }
+  }, [projectOpenNonce])
 
   useEffect(() => {
     if (!isAboutOpen) return
@@ -162,7 +228,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-white">
+      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-white">
         <motion.main
           aria-label="FeelGood Studio portfolio"
           animate={{
@@ -175,6 +241,7 @@ export default function App() {
             project={activeProject}
             prevProject={prevProject}
             nextProject={nextProject}
+            sectionRef={projectDetailRef}
             onClose={handleCloseProject}
             onSelectProject={handleNavigateProject}
           />

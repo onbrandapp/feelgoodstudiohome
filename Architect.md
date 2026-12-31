@@ -64,7 +64,7 @@ All application state lives in `App.tsx` with unidirectional prop flow—no exte
   - Current `GRID_TILES` holds **20 tiles**: 8 `letter` tiles (`F`, `E`, `E`, `L`, `G`, `O`, `O`, `D`) and 12 `project` tiles.
   - `placeholder` tiles remain supported (referencing `PLACEHOLDER_ICON_SRC = '/project-holder.svg'`) for future grid expansion.
 - `ProjectRoleIcon` enumerates 32 icon keys; `ProjectRoleItem` accepts `label`, optional `subtitle`, `icon`, and optional `href` (currently unused in rendering—noted in `Roadmap.md`).
-- `ProjectSlide` supports `kind?: 'image' | 'video'`, `poster`, and `format?: SlideFormat` (`'standard' | 'hd' | 'classic' | 'widescreen' | 'ultrawide'`). Across the 12 projects there are **62 slides** (61 WebP stills + 1 MP4 reel with poster).
+- `ProjectSlide` supports `kind?: 'image' | 'video'`, `poster`, and `format?: SlideFormat` (`'standard' | 'hd' | 'classic' | 'widescreen' | 'ultrawide'`). Across the 12 projects there are **67 slides** (65 WebP stills + 2 MP4 reels with posters).
 - `StudioFooterLink` types `icon: 'email' | 'youtube' | 'x' | 'tiktok'` plus `external?: boolean`.
 - Exports derived `PROJECT_TILES` filtered from `GRID_TILES` to preserve grid order during prev/next navigation.
 
@@ -113,7 +113,7 @@ All application state lives in `App.tsx` with unidirectional prop flow—no exte
 - **Vite Build**: `npm run build` runs `tsc -b && vite build`, emitting a single-chunk SPA bundle into `dist/` (currently ~420 KB JS / ~130 KB gzip, ~28.8 KB CSS / ~6.4 KB gzip, `index.html` ~0.94 KB).
 - **Static Media (`public/` + Vercel Blob)**:
   - Optimized responsive emblems under `public/emblems/` (AVIF + WebP `srcSet` sizes; **91–95%** smaller than the original ~5.4 MiB PNGs) + `project-holder.svg` (6 KB) + `transparent.png` (retained for OG/JSON-LD logo).
-  - 63 local WebP slide/poster assets under `public/projects/`; the 14 MB `lostempires/reel.mp4` showcase reel is offloaded to **Vercel Blob** (`public` store `feelgoodstudio-media`).
+  - 67 local WebP slide/poster assets under `public/projects/`; the 1080p60 showcase reels (`lostempires/reel.mp4` and `f16/reel.mp4`) are offloaded to **Vercel Blob** (`public` store `feelgoodstudio-media`).
 - **Hosting, Routing & Observability**: Connected directly to GitHub (`onbrandapp/feelgoodstudiohome`, branch `main`) on Vercel (`feelgoodstudiohome`, `vite` preset, primary URL `https://feelgoodstudio-hq.vercel.app`). `vercel.json` configures immutable caching on `/emblems/*` and `/projects/*` plus SPA fallback rewrites excluding `/api/*`. SSO Deployment Protection is scoped to `preview` deployments only, and `@vercel/analytics` + `@vercel/speed-insights` are enabled.
 
 ## 7. Accessibility & Current Architectural Trade-offs

@@ -19,7 +19,7 @@ Flagship portfolio and interactive studio index for **FeelGood Studio** (`feelgo
 - **Expandable Project Case-Study Stage**: Selecting a project tile expands an inline detail stage directly above the grid (turning the active tile into a hairline close `×`) featuring:
   - Per-project accent theming (`accentColor` and contrast-paired `accentTextColor`)
   - Desktop control bar (`FG` home monogram, prev/next project buttons with hover thumbnail previews, year, rotated `role` strip, 2×3 tech/credits matrix, and `launch` CTA) plus dedicated tablet/mobile header layout
-  - Horizontal drag-to-scroll and click-to-advance screenshot/video carousel with intrinsic aspect-ratio measurement, hover chevrons, dot indicators, and a reduced-motion-aware video player (`Lost Empires` showcase reel)
+  - Horizontal drag-to-scroll and click-to-advance screenshot/video carousel with intrinsic aspect-ratio measurement, hover chevrons, dot indicators, and a reduced-motion-aware video player (`Lost Empires` and `Falcon F-16` showcase reels)
 - **Accessibility & Motion Discipline**: Honors `prefers-reduced-motion` globally via Framer Motion's `<MotionConfig reducedMotion="user">` and a CSS fallback in `src/index.css`, supports `Escape` dismissal (prioritizing the About drawer over the active project), and provides descriptive `aria-label` / `aria-expanded` attributes across controls.
 
 ## Featured Projects
@@ -29,7 +29,7 @@ All 12 portfolio entries are defined in [`src/data/gridData.ts`](src/data/gridDa
 | # | Project | Year | Highlights | Live Site |
 | --- | --- | --- | --- | --- |
 | 1 | **Lost Empires** | 2026 | WebGL / Three.js, GPU sand particles, spatial audio, 1080p60 showcase reel | [Launch](https://feelgoodstudio-lostempires.vercel.app/) |
-| 2 | **Falcon F-16** | 2026 | React / Three.js, flight physics HUD, interactive telemetry charts | [Launch](https://feelgoodstudio-f16.vercel.app/) |
+| 2 | **Falcon F-16** | 2026 | React / Three.js, flight physics HUD, canyon flight course, 1080p60 showcase reel | [Launch](https://feelgoodstudio-f16.vercel.app/) |
 | 3 | **FeelGood** | 2026 | Spatial canvas, 5-chapter interactive story, daylight engine | [Launch](https://feelgoodstudio-storytelling.vercel.app/) |
 | 4 | **Forma** | 2026 | Three.js / 3D, architectural blueprint layers, precision HUD | [Launch](https://feelgoodstudio-forma.vercel.app/) |
 | 5 | **Immersive World** | 2026 | Three.js / WebGL, 3D Cloud Courier world engine, direct nav mode | [Launch](https://feelgoodstudio-portfolio.vercel.app/) |

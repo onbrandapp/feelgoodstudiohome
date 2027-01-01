@@ -70,16 +70,9 @@ export async function GET(request: Request): Promise<Response> {
       fetchFontWithTimeout(
         'https://fonts.googleapis.com/css2?family=Bitter:ital,wght@1,500&display=swap',
       ),
-      fetchFontWithTimeout(
-        'https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap',
-      ),
-      fetchFontWithTimeout(
-        'https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap',
-      ),
-      loadEmblemDataUri(
-        origin,
-        project ? project.ogEmblemPath : '/og-emblems/feelgood.png',
-      ),
+      fetchFontWithTimeout('https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap'),
+      fetchFontWithTimeout('https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap'),
+      loadEmblemDataUri(origin, project ? project.ogEmblemPath : '/og-emblems/feelgood.png'),
     ])
 
     const fonts: Array<{

@@ -1,10 +1,6 @@
 import { track } from '@vercel/analytics'
 import { ArrowUpRight, LayoutGrid } from 'lucide-react'
-import {
-  PROJECT_DISCIPLINES,
-  type ProjectDiscipline,
-  type ProjectTileItem,
-} from '../data/gridData'
+import { PROJECT_DISCIPLINES, type ProjectDiscipline, type ProjectTileItem } from '../data/gridData'
 import { preloadProjectAssets } from '../utils/preload'
 import { playSoundCue } from '../utils/sound'
 
@@ -17,10 +13,7 @@ interface StudioIndexViewProps {
   onSwitchToGrid: () => void
 }
 
-const FILTER_OPTIONS: readonly (ProjectDiscipline | 'All')[] = [
-  'All',
-  ...PROJECT_DISCIPLINES,
-]
+const FILTER_OPTIONS: readonly (ProjectDiscipline | 'All')[] = ['All', ...PROJECT_DISCIPLINES]
 
 export function StudioIndexView({
   projects,
@@ -47,7 +40,11 @@ export function StudioIndexView({
     >
       {/* Header & Discipline Filter Bar */}
       <div className="border-b border-[#E5E7EB] px-5 sm:px-8 lg:px-10 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by discipline">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="tablist"
+          aria-label="Filter by discipline"
+        >
           {FILTER_OPTIONS.map((option) => {
             const isSelected = activeDiscipline === option
             return (

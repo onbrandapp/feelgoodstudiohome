@@ -36,10 +36,7 @@ export async function POST(request: Request): Promise<Response> {
       if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
         outcome = 'invalid'
         metric('inquiry.submitted', 1, { outcome, project_type: projectTypeTag })
-        return Response.json(
-          { ok: false, error: 'Request payload is too large.' },
-          { status: 413 },
-        )
+        return Response.json({ ok: false, error: 'Request payload is too large.' }, { status: 413 })
       }
     }
 
@@ -47,10 +44,7 @@ export async function POST(request: Request): Promise<Response> {
     if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
       outcome = 'invalid'
       metric('inquiry.submitted', 1, { outcome, project_type: projectTypeTag })
-      return Response.json(
-        { ok: false, error: 'Request payload is too large.' },
-        { status: 413 },
-      )
+      return Response.json({ ok: false, error: 'Request payload is too large.' }, { status: 413 })
     }
 
     let body: InquiryPayload
@@ -63,10 +57,7 @@ export async function POST(request: Request): Promise<Response> {
     } catch {
       outcome = 'invalid'
       metric('inquiry.submitted', 1, { outcome, project_type: projectTypeTag })
-      return Response.json(
-        { ok: false, error: 'Invalid JSON request body.' },
-        { status: 400 },
-      )
+      return Response.json({ ok: false, error: 'Invalid JSON request body.' }, { status: 400 })
     }
 
     // Honeypot check

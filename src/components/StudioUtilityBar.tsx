@@ -28,8 +28,7 @@ export function StudioUtilityBar({
 }: StudioUtilityBarProps) {
   if (isHidden) return null
 
-  const isMac =
-    typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform)
+  const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform)
   const shortcutLabel = isMac ? '⌘K' : 'Ctrl K'
 
   return (
@@ -80,7 +79,13 @@ export function StudioUtilityBar({
         {isSoundEnabled ? (
           <Volume2 size={15} strokeWidth={1.75} color="#0F1116" aria-hidden="true" />
         ) : (
-          <VolumeX size={15} strokeWidth={1.75} color="#0F1116" className="opacity-50" aria-hidden="true" />
+          <VolumeX
+            size={15}
+            strokeWidth={1.75}
+            color="#0F1116"
+            className="opacity-50"
+            aria-hidden="true"
+          />
         )}
       </button>
 
@@ -89,7 +94,7 @@ export function StudioUtilityBar({
         onClick={onOpenCommand}
         onPointerEnter={onPrefetchCommand}
         onFocus={onPrefetchCommand}
-        aria-label="Open studio index and command menu"
+        aria-label={`Open studio index and command menu, ${shortcutLabel}`}
         title="Command menu"
         style={{ color: '#0F1116' }}
         className="px-2.5 sm:px-3 h-9 flex items-center gap-1.5 text-[#0F1116] hover:bg-[#F9F7F7] transition-colors cursor-pointer font-sans text-[11px] font-semibold tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"

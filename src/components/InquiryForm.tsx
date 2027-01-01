@@ -413,7 +413,12 @@ export function InquiryForm({ onToast }: InquiryFormProps) {
                       >
                         <Mail size={13} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
                         <span className="text-[#FFFFFF]">Open in Mail App</span>
-                        <ArrowUpRight size={12} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
+                        <ArrowUpRight
+                          size={12}
+                          strokeWidth={1.75}
+                          color="#FFFFFF"
+                          aria-hidden="true"
+                        />
                       </a>
                       <button
                         type="button"

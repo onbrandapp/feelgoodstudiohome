@@ -35,13 +35,7 @@ function copyTextFallback(text: string): boolean {
 
 function XGlyph() {
   return (
-    <svg
-      width="19"
-      height="19"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   )
@@ -77,13 +71,7 @@ function renderFooterIcon(icon: StudioFooterLink['icon']) {
   }
 }
 
-export function DrawerPanel({
-  isOpen,
-  content,
-  isMobile,
-  onClose,
-  footerLinks,
-}: DrawerPanelProps) {
+export function DrawerPanel({ isOpen, content, isMobile, onClose, footerLinks }: DrawerPanelProps) {
   const drawerRef = useRef<HTMLElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
@@ -209,11 +197,8 @@ export function DrawerPanel({
             </button>
 
             <div className="flex-1 overflow-y-auto px-7 pt-10 pb-8 sm:px-11 sm:pt-12 sm:pb-10">
-              <div className="text-[11px] font-sans font-medium uppercase tracking-[0.16em] text-[#0F1116]/45 mb-3 flex items-center gap-2">
-                <span
-                  className="inline-block w-3 h-[2px] bg-[#FFEA00]"
-                  aria-hidden="true"
-                />
+              <div className="text-[11px] font-sans font-medium uppercase tracking-[0.16em] text-[#0F1116]/65 mb-3 flex items-center gap-2">
+                <span className="inline-block w-3 h-[2px] bg-[#FFEA00]" aria-hidden="true" />
                 <span>{content.eyebrow}</span>
               </div>
 
@@ -233,7 +218,7 @@ export function DrawerPanel({
               <div className="mt-9 pt-7 border-t border-[#E5E7EB] space-y-3">
                 <div className="border border-[#E5E7EB] bg-[#F9F7F7]/70 px-4 py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F1116]/45">
+                    <div className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F1116]/65">
                       Direct Email
                     </div>
                     <div className="font-serif italic text-[14px] text-[#0F1116] truncate">
@@ -279,7 +264,10 @@ export function DrawerPanel({
                     transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                     className="absolute left-5 right-5 bottom-[calc(100%+12px)] z-20 px-3.5 py-2 bg-[#0F1116] text-white font-sans text-[12px] tracking-[0.01em] shadow-lg flex items-center gap-2 pointer-events-none"
                   >
-                    <span className="inline-block w-2 h-2 bg-[#FFEA00] shrink-0" aria-hidden="true" />
+                    <span
+                      className="inline-block w-2 h-2 bg-[#FFEA00] shrink-0"
+                      aria-hidden="true"
+                    />
                     <span className="truncate">{toastMessage}</span>
                   </motion.div>
                 ) : null}

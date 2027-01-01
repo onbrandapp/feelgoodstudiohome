@@ -13,11 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { EASE_OUT_EXPO } from '../constants/motion'
-import {
-  PROJECT_DISCIPLINES,
-  type ProjectDiscipline,
-  type ProjectTileItem,
-} from '../data/gridData'
+import { PROJECT_DISCIPLINES, type ProjectDiscipline, type ProjectTileItem } from '../data/gridData'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { playSoundCue } from '../utils/sound'
 
@@ -153,10 +149,7 @@ export function CommandPalette({
       {
         id: 'action-view-mode',
         group: 'Studio Actions',
-        title:
-          viewMode === 'grid'
-            ? 'Switch to Editorial Index'
-            : 'Switch to FEEL GOOD Grid',
+        title: viewMode === 'grid' ? 'Switch to Editorial Index' : 'Switch to FEEL GOOD Grid',
         subtitle: viewMode === 'grid' ? 'Structured list view' : 'Signature 5×4 visual grid',
         icon: viewMode === 'grid' ? 'index' : 'grid',
         onSelect: () => {
@@ -251,11 +244,7 @@ export function CommandPalette({
 
   if (typeof document === 'undefined') return null
 
-  const groups: Array<PaletteItem['group']> = [
-    'Projects',
-    'Filter by Discipline',
-    'Studio Actions',
-  ]
+  const groups: Array<PaletteItem['group']> = ['Projects', 'Filter by Discipline', 'Studio Actions']
 
   let runningIndex = 0
 
@@ -288,7 +277,12 @@ export function CommandPalette({
           >
             {/* Search Input */}
             <div className="shrink-0 flex items-center gap-3 px-4 sm:px-5 h-14 border-b border-[#E5E7EB]">
-              <Search size={16} strokeWidth={1.75} className="text-[#0F1116]/45 shrink-0" aria-hidden="true" />
+              <Search
+                size={16}
+                strokeWidth={1.75}
+                className="text-[#0F1116]/45 shrink-0"
+                aria-hidden="true"
+              />
               <input
                 ref={inputRef}
                 type="text"
@@ -323,7 +317,10 @@ export function CommandPalette({
                   return (
                     <div key={group} className="mb-2 last:mb-0">
                       <div className="px-4 sm:px-5 pt-2 pb-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F1116]/45 flex items-center gap-2">
-                        <span className="inline-block w-2 h-[2px] bg-[#FFEA00]" aria-hidden="true" />
+                        <span
+                          className="inline-block w-2 h-[2px] bg-[#FFEA00]"
+                          aria-hidden="true"
+                        />
                         <span>{group}</span>
                       </div>
 

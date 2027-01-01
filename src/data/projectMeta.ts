@@ -1,8 +1,4 @@
-export type ProjectDiscipline =
-  | '3D Worlds'
-  | 'Interactive Film'
-  | 'Product Apps'
-  | 'Editorial'
+export type ProjectDiscipline = '3D Worlds' | 'Interactive Film' | 'Product Apps' | 'Editorial'
 
 export const PROJECT_DISCIPLINES: readonly ProjectDiscipline[] = [
   '3D Worlds',

@@ -141,9 +141,7 @@ export default function App() {
       ? PROJECT_TILES[(activeProjectIndex - 1 + PROJECT_TILES.length) % PROJECT_TILES.length]
       : null
   const nextProject =
-    activeProjectIndex >= 0
-      ? PROJECT_TILES[(activeProjectIndex + 1) % PROJECT_TILES.length]
-      : null
+    activeProjectIndex >= 0 ? PROJECT_TILES[(activeProjectIndex + 1) % PROJECT_TILES.length] : null
 
   const clearHoverTimer = useCallback(() => {
     if (hoverClearTimerRef.current !== null) {
@@ -272,9 +270,7 @@ export default function App() {
     setActiveDiscipline(discipline)
     track('discipline_filtered', { discipline })
     setLiveAnnouncement(
-      discipline === 'All'
-        ? 'Showing all 12 projects.'
-        : `Filtered portfolio to ${discipline}.`,
+      discipline === 'All' ? 'Showing all 12 projects.' : `Filtered portfolio to ${discipline}.`,
     )
   }, [])
 
@@ -538,9 +534,7 @@ export default function App() {
                     hoveredProjectId !== null &&
                     hoveredProjectId !== tile.id
                   const isDimmedByFilter =
-                    isProject &&
-                    activeDiscipline !== 'All' &&
-                    tile.discipline !== activeDiscipline
+                    isProject && activeDiscipline !== 'All' && tile.discipline !== activeDiscipline
 
                   return (
                     <GridTile

@@ -15,10 +15,7 @@ function getVisibleFocusableElements(container: HTMLElement): HTMLElement[] {
   )
 }
 
-export function useFocusTrap(
-  containerRef: RefObject<HTMLElement | null>,
-  isActive: boolean,
-): void {
+export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, isActive: boolean): void {
   useEffect(() => {
     if (!isActive) return
 

@@ -136,7 +136,7 @@ export const GridTile = memo(function GridTile({
         onFocus={handleFocus}
         onBlur={handleBlur}
         onClick={handleClick}
-        aria-label={`${tile.letter} — About`}
+        aria-label={`${tile.letter} ${tile.hoverLabel}`}
         aria-expanded={isAboutOpen}
         className="relative w-full h-full bg-white overflow-hidden flex items-center justify-center select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
       >
@@ -159,7 +159,12 @@ export const GridTile = memo(function GridTile({
           </motion.span>
         </motion.div>
 
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none translate-x-[6%] translate-y-[26%]">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 flex items-center justify-center pointer-events-none translate-x-[6%] translate-y-[26%] ${
+            isLetterHovered ? 'visible' : 'invisible'
+          }`}
+        >
           <motion.div
             initial={false}
             animate={{
@@ -174,12 +179,15 @@ export const GridTile = memo(function GridTile({
         </div>
 
         {tile.id === 'letter-f' ? (
-          <span
-            aria-hidden="true"
-            className="fg-touch-affordance pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 items-center gap-1 bg-[#FFEA00] text-[#0F1116] font-sans font-bold text-[10px] tracking-[0.04em] px-2 py-0.5 rounded-[2px] leading-tight"
-          >
-            {tile.hoverLabel}
-          </span>
+          <>
+            {' '}
+            <span
+              aria-hidden="true"
+              className="fg-touch-affordance pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 items-center gap-1 bg-[#FFEA00] text-[#0F1116] font-sans font-bold text-[10px] tracking-[0.04em] px-2 py-0.5 rounded-[2px] leading-tight"
+            >
+              {tile.hoverLabel}
+            </span>
+          </>
         ) : null}
       </button>
     )

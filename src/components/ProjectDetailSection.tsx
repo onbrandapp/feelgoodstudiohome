@@ -152,13 +152,7 @@ function renderRoleIcon(icon: ProjectRoleIcon, accentColor: string) {
   }
 }
 
-function RoleCellContent({
-  item,
-  accentColor,
-}: {
-  item: ProjectRoleItem
-  accentColor: string
-}) {
+function RoleCellContent({ item, accentColor }: { item: ProjectRoleItem; accentColor: string }) {
   if (item.href) {
     const isExternal = /^https?:\/\//i.test(item.href)
     return (
@@ -212,13 +206,7 @@ function RoleCellContent({
   )
 }
 
-function HomeMonogramButton({
-  onClick,
-  className,
-}: {
-  onClick: () => void
-  className: string
-}) {
+function HomeMonogramButton({ onClick, className }: { onClick: () => void; className: string }) {
   return (
     <button
       type="button"
@@ -246,7 +234,11 @@ function HomeMonogramButton({
       </div>
 
       <span className="absolute inset-0 flex items-center justify-center opacity-0 scale-90 transition-all duration-200 group-hover:opacity-100 group-hover:scale-100">
-        <Home strokeWidth={1.25} className="w-6 h-6 lg:w-7 lg:h-7 text-[#0F1116]" aria-hidden="true" />
+        <Home
+          strokeWidth={1.25}
+          className="w-6 h-6 lg:w-7 lg:h-7 text-[#0F1116]"
+          aria-hidden="true"
+        />
       </span>
     </button>
   )
@@ -268,9 +260,7 @@ function ProjectNavArrowButton({
   }
 
   const label =
-    direction === 'prev'
-      ? `Previous project: ${target.title}`
-      : `Next project: ${target.title}`
+    direction === 'prev' ? `Previous project: ${target.title}` : `Next project: ${target.title}`
 
   return (
     <button
@@ -281,9 +271,17 @@ function ProjectNavArrowButton({
     >
       <span className="flex items-center justify-center transition-all duration-200 group-hover:opacity-0 group-hover:scale-75">
         {direction === 'prev' ? (
-          <ChevronLeft strokeWidth={1.1} className="w-6 h-6 lg:w-7 lg:h-7 text-[#1F2937]" aria-hidden="true" />
+          <ChevronLeft
+            strokeWidth={1.1}
+            className="w-6 h-6 lg:w-7 lg:h-7 text-[#1F2937]"
+            aria-hidden="true"
+          />
         ) : (
-          <ChevronRight strokeWidth={1.1} className="w-6 h-6 lg:w-7 lg:h-7 text-[#1F2937]" aria-hidden="true" />
+          <ChevronRight
+            strokeWidth={1.1}
+            className="w-6 h-6 lg:w-7 lg:h-7 text-[#1F2937]"
+            aria-hidden="true"
+          />
         )}
       </span>
 
@@ -591,9 +589,7 @@ export function ProjectDetailSection({
     setCanScrollLeft(scrollLeft > 4)
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 4)
 
-    const slideNodes = Array.from(
-      track.querySelectorAll<HTMLElement>('[data-slide-card]'),
-    )
+    const slideNodes = Array.from(track.querySelectorAll<HTMLElement>('[data-slide-card]'))
     if (slideNodes.length === 0) return
 
     if (pinnedEndSlideRef.current !== null && scrollLeft + clientWidth >= scrollWidth - 8) {
@@ -842,155 +838,105 @@ export function ProjectDetailSection({
           >
             {/* Desktop Header Bar */}
             <header className="hidden lg:flex h-[clamp(96px,6vw,136px)] w-full border-b border-[#DEDEDE] bg-white">
-            <HomeMonogramButton
-              onClick={onClose}
-              className="w-[clamp(96px,6vw,136px)] shrink-0 border-r border-[#DEDEDE]"
-            />
-
-            <ProjectNavArrowButton
-              direction="prev"
-              target={prevProject}
-              onSelect={onSelectProject}
-              className="w-[clamp(80px,5.6vw,124px)] shrink-0 border-r border-[#DEDEDE]"
-            />
-
-            <ProjectNavArrowButton
-              direction="next"
-              target={nextProject}
-              onSelect={onSelectProject}
-              className="w-[clamp(80px,5.6vw,124px)] shrink-0 border-r border-[#DEDEDE]"
-            />
-
-            <div className="flex-1 min-w-0 bg-[#F9F7F7] border-r border-[#DEDEDE] px-5 xl:px-7 flex items-center gap-3.5 overflow-hidden">
-              <motion.div
-                layoutId={enableSharedLayout ? `project-emblem-${project.id}` : undefined}
-                transition={EMBLEM_LAYOUT_SPRING}
-                className="w-10 h-10 xl:w-12 xl:h-12 shrink-0 flex items-center justify-center"
-              >
-                <img
-                  src={project.imageSrc}
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  className="w-full h-full object-contain select-none"
-                />
-              </motion.div>
-              <div className="min-w-0 hidden xl:flex flex-col gap-0.5">
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F1116]/45 truncate">
-                  {project.discipline}
-                </span>
-                <span className="font-serif italic text-[14px] text-[#0F1116]/80 truncate">
-                  {project.title}
-                </span>
-              </div>
-            </div>
-
-            <div className="w-[clamp(88px,5.8vw,128px)] shrink-0 bg-white border-r border-[#DEDEDE] flex items-center justify-center overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={project.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                  className="font-serif italic font-semibold text-[clamp(15px,1vw,20px)] text-[#0F1116]"
-                >
-                  {project.year}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-
-            <div
-              className="w-[clamp(36px,2.2vw,48px)] shrink-0 border-r border-[#DEDEDE] flex items-center justify-center transition-colors duration-300"
-              style={{
-                backgroundColor: project.accentColor,
-                color: project.accentTextColor,
-              }}
-            >
-              <span className="-rotate-90 font-serif italic font-semibold text-[clamp(13px,0.9vw,18px)] tracking-[0.02em] select-none whitespace-nowrap">
-                role
-              </span>
-            </div>
-
-            <div className="w-[clamp(400px,28vw,610px)] shrink-0 border-r border-[#DEDEDE] grid grid-cols-2 grid-rows-3 bg-white">
-              {desktopRoleCells.map(({ item, row, col }) => {
-                const borderClasses = `${row < 2 ? 'border-b border-[#DEDEDE]' : ''} ${
-                  col === 0 ? 'border-r border-[#DEDEDE]' : ''
-                }`
-
-                return (
-                  <div
-                    key={`${col}-${row}`}
-                    className={`px-2.5 xl:px-4 flex items-center min-w-0 overflow-hidden ${borderClasses}`}
-                  >
-                    {item ? (
-                      <motion.div
-                        key={`${project.id}-${col}-${row}`}
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                          duration: 0.24,
-                          delay: row * 0.055 + col * 0.04,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                        className="w-full min-w-0"
-                      >
-                        <RoleCellContent item={item} accentColor={project.accentColor} />
-                      </motion.div>
-                    ) : null}
-                  </div>
-                )
-              })}
-            </div>
-
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={() =>
-                track('project_launch_clicked', { project: project.slug, title: project.title })
-              }
-              aria-label={`Launch ${project.title} live website`}
-              className="w-[clamp(124px,7.8vw,176px)] shrink-0 flex items-center justify-center transition-colors duration-300 group relative overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F1116]"
-              style={{
-                backgroundColor: project.accentColor,
-                color: project.accentTextColor,
-              }}
-            >
-              <span className="font-serif italic font-bold text-[clamp(17px,1.15vw,22px)] tracking-[-0.01em] transition-transform duration-200 group-hover:-translate-y-0.5">
-                launch
-              </span>
-            </a>
-          </header>
-
-          {/* Tablet & Mobile Header */}
-          <header className="lg:hidden w-full bg-white">
-            <div className="h-[64px] sm:h-[72px] flex items-stretch border-b border-[#DEDEDE]">
               <HomeMonogramButton
                 onClick={onClose}
-                className="w-[64px] sm:w-[76px] shrink-0 border-r border-[#DEDEDE]"
+                className="w-[clamp(96px,6vw,136px)] shrink-0 border-r border-[#DEDEDE]"
               />
 
               <ProjectNavArrowButton
                 direction="prev"
                 target={prevProject}
                 onSelect={onSelectProject}
-                className="w-[52px] sm:w-[68px] shrink-0 border-r border-[#DEDEDE]"
+                className="w-[clamp(80px,5.6vw,124px)] shrink-0 border-r border-[#DEDEDE]"
               />
 
               <ProjectNavArrowButton
                 direction="next"
                 target={nextProject}
                 onSelect={onSelectProject}
-                className="w-[52px] sm:w-[68px] shrink-0 border-r border-[#DEDEDE]"
+                className="w-[clamp(80px,5.6vw,124px)] shrink-0 border-r border-[#DEDEDE]"
               />
 
-              <div className="flex-1 min-w-0 bg-[#F9F7F7] border-r border-[#DEDEDE]" />
+              <div className="flex-1 min-w-0 bg-[#F9F7F7] border-r border-[#DEDEDE] px-5 xl:px-7 flex items-center gap-3.5 overflow-hidden">
+                <motion.div
+                  layoutId={enableSharedLayout ? `project-emblem-${project.id}` : undefined}
+                  transition={EMBLEM_LAYOUT_SPRING}
+                  className="w-10 h-10 xl:w-12 xl:h-12 shrink-0 flex items-center justify-center"
+                >
+                  <img
+                    src={project.imageSrc}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="w-full h-full object-contain select-none"
+                  />
+                </motion.div>
+                <div className="min-w-0 hidden xl:flex flex-col gap-0.5">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F1116]/65 truncate">
+                    {project.discipline}
+                  </span>
+                  <span className="font-serif italic text-[14px] text-[#0F1116]/80 truncate">
+                    {project.title}
+                  </span>
+                </div>
+              </div>
 
-              <div className="px-3 sm:px-4 shrink-0 bg-white border-r border-[#DEDEDE] flex items-center justify-center">
-                <span className="font-serif italic font-semibold text-[13px] sm:text-[14px] text-[#0F1116]">
-                  {project.year}
+              <div className="w-[clamp(88px,5.8vw,128px)] shrink-0 bg-white border-r border-[#DEDEDE] flex items-center justify-center overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={project.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                    className="font-serif italic font-semibold text-[clamp(15px,1vw,20px)] text-[#0F1116]"
+                  >
+                    {project.year}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+
+              <div
+                className="w-[clamp(36px,2.2vw,48px)] shrink-0 border-r border-[#DEDEDE] flex items-center justify-center transition-colors duration-300"
+                style={{
+                  backgroundColor: project.accentColor,
+                  color: project.accentTextColor,
+                }}
+              >
+                <span className="-rotate-90 font-serif italic font-semibold text-[clamp(13px,0.9vw,18px)] tracking-[0.02em] select-none whitespace-nowrap">
+                  role
                 </span>
+              </div>
+
+              <div className="w-[clamp(400px,28vw,610px)] shrink-0 border-r border-[#DEDEDE] grid grid-cols-2 grid-rows-3 bg-white">
+                {desktopRoleCells.map(({ item, row, col }) => {
+                  const borderClasses = `${row < 2 ? 'border-b border-[#DEDEDE]' : ''} ${
+                    col === 0 ? 'border-r border-[#DEDEDE]' : ''
+                  }`
+
+                  return (
+                    <div
+                      key={`${col}-${row}`}
+                      className={`px-2.5 xl:px-4 flex items-center min-w-0 overflow-hidden ${borderClasses}`}
+                    >
+                      {item ? (
+                        <motion.div
+                          key={`${project.id}-${col}-${row}`}
+                          initial={{ opacity: 0, y: 5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.24,
+                            delay: row * 0.055 + col * 0.04,
+                            ease: EASE_OUT_EXPO,
+                          }}
+                          className="w-full min-w-0"
+                        >
+                          <RoleCellContent item={item} accentColor={project.accentColor} />
+                        </motion.div>
+                      ) : null}
+                    </div>
+                  )
+                })}
               </div>
 
               <a
@@ -1001,48 +947,98 @@ export function ProjectDetailSection({
                   track('project_launch_clicked', { project: project.slug, title: project.title })
                 }
                 aria-label={`Launch ${project.title} live website`}
-                className="px-4 sm:px-6 shrink-0 flex items-center justify-center font-serif italic font-bold text-[15px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F1116]"
+                className="w-[clamp(124px,7.8vw,176px)] shrink-0 flex items-center justify-center transition-colors duration-300 group relative overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F1116]"
                 style={{
                   backgroundColor: project.accentColor,
                   color: project.accentTextColor,
                 }}
               >
-                launch
+                <span className="font-serif italic font-bold text-[clamp(17px,1.15vw,22px)] tracking-[-0.01em] transition-transform duration-200 group-hover:-translate-y-0.5">
+                  launch
+                </span>
               </a>
+            </header>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={`Close ${project.title}`}
-                className="w-[52px] sm:w-[64px] shrink-0 border-l border-[#DEDEDE] bg-white flex items-center justify-center text-[#0F1116] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
-              >
-                <X strokeWidth={1.3} className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
+            {/* Tablet & Mobile Header */}
+            <header className="lg:hidden w-full bg-white">
+              <div className="h-[64px] sm:h-[72px] flex items-stretch border-b border-[#DEDEDE]">
+                <HomeMonogramButton
+                  onClick={onClose}
+                  className="w-[64px] sm:w-[76px] shrink-0 border-r border-[#DEDEDE]"
+                />
 
-            <div
-              className="md:hidden py-4 px-5 text-center border-b border-[#DEDEDE] transition-colors duration-300"
-              style={{
-                backgroundColor: project.accentColor,
-                color: project.accentTextColor,
-              }}
-            >
-              <h1 className="font-serif italic font-normal text-[28px] leading-tight">
-                {project.title}
-              </h1>
-            </div>
+                <ProjectNavArrowButton
+                  direction="prev"
+                  target={prevProject}
+                  onSelect={onSelectProject}
+                  className="w-[52px] sm:w-[68px] shrink-0 border-r border-[#DEDEDE]"
+                />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-[#DEDEDE] bg-white">
-              {mobileRoleItems.map((item, idx) => (
-                <div
-                  key={`${project.id}-m-${idx}`}
-                  className="px-4 py-2.5 border-b border-[#DEDEDE] last:border-b-0 sm:odd:border-r sm:nth-last-2:border-b-0"
-                >
-                  <RoleCellContent item={item} accentColor={project.accentColor} />
+                <ProjectNavArrowButton
+                  direction="next"
+                  target={nextProject}
+                  onSelect={onSelectProject}
+                  className="w-[52px] sm:w-[68px] shrink-0 border-r border-[#DEDEDE]"
+                />
+
+                <div className="flex-1 min-w-0 bg-[#F9F7F7] border-r border-[#DEDEDE]" />
+
+                <div className="px-3 sm:px-4 shrink-0 bg-white border-r border-[#DEDEDE] flex items-center justify-center">
+                  <span className="font-serif italic font-semibold text-[13px] sm:text-[14px] text-[#0F1116]">
+                    {project.year}
+                  </span>
                 </div>
-              ))}
-            </div>
-          </header>
+
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() =>
+                    track('project_launch_clicked', { project: project.slug, title: project.title })
+                  }
+                  aria-label={`Launch ${project.title} live website`}
+                  className="px-4 sm:px-6 shrink-0 flex items-center justify-center font-serif italic font-bold text-[15px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F1116]"
+                  style={{
+                    backgroundColor: project.accentColor,
+                    color: project.accentTextColor,
+                  }}
+                >
+                  launch
+                </a>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={`Close ${project.title}`}
+                  className="w-[52px] sm:w-[64px] shrink-0 border-l border-[#DEDEDE] bg-white flex items-center justify-center text-[#0F1116] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
+                >
+                  <X strokeWidth={1.3} className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div
+                className="md:hidden py-4 px-5 text-center border-b border-[#DEDEDE] transition-colors duration-300"
+                style={{
+                  backgroundColor: project.accentColor,
+                  color: project.accentTextColor,
+                }}
+              >
+                <h1 className="font-serif italic font-normal text-[28px] leading-tight">
+                  {project.title}
+                </h1>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-[#DEDEDE] bg-white">
+                {mobileRoleItems.map((item, idx) => (
+                  <div
+                    key={`${project.id}-m-${idx}`}
+                    className="px-4 py-2.5 border-b border-[#DEDEDE] last:border-b-0 sm:odd:border-r sm:nth-last-2:border-b-0"
+                  >
+                    <RoleCellContent item={item} accentColor={project.accentColor} />
+                  </div>
+                ))}
+              </div>
+            </header>
           </div>
 
           {/* Main Stage: Vertical Accent Sidebar + Horizontal Screenshot Slider */}
@@ -1115,7 +1111,12 @@ export function ProjectDetailSection({
                     style={{ color: '#FFFFFF' }}
                     className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-[#0F1116]/75 hover:bg-[#0F1116] text-[#FFFFFF] backdrop-blur-sm absolute left-3 top-1/2 -translate-y-1/2 opacity-0 group-hover/slider:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
                   >
-                    <ChevronLeft strokeWidth={1.75} color="#FFFFFF" className="w-5 h-5" aria-hidden="true" />
+                    <ChevronLeft
+                      strokeWidth={1.75}
+                      color="#FFFFFF"
+                      className="w-5 h-5"
+                      aria-hidden="true"
+                    />
                   </button>
                 ) : null}
 
@@ -1127,7 +1128,12 @@ export function ProjectDetailSection({
                     style={{ color: '#FFFFFF' }}
                     className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-[#0F1116]/75 hover:bg-[#0F1116] text-[#FFFFFF] backdrop-blur-sm absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover/slider:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
                   >
-                    <ChevronRight strokeWidth={1.75} color="#FFFFFF" className="w-5 h-5" aria-hidden="true" />
+                    <ChevronRight
+                      strokeWidth={1.75}
+                      color="#FFFFFF"
+                      className="w-5 h-5"
+                      aria-hidden="true"
+                    />
                   </button>
                 ) : null}
               </div>
@@ -1187,7 +1193,12 @@ export function ProjectDetailSection({
                         style={{ color: '#FFFFFF' }}
                         className="w-7 h-7 rounded-[3px] flex items-center justify-center text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
                       >
-                        <Maximize2 size={14} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
+                        <Maximize2
+                          size={14}
+                          strokeWidth={1.75}
+                          color="#FFFFFF"
+                          aria-hidden="true"
+                        />
                       </button>
                     </div>
                   </div>
@@ -1214,9 +1225,7 @@ export function ProjectDetailSection({
                                 backgroundColor: isActive ? project.accentColor : undefined,
                               }}
                               className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
-                                isActive
-                                  ? 'w-7'
-                                  : 'w-2 bg-white/35 hover:bg-white/60'
+                                isActive ? 'w-7' : 'w-2 bg-white/35 hover:bg-white/60'
                               }`}
                             />
                           )
@@ -1263,7 +1272,12 @@ export function ProjectDetailSection({
                         style={{ color: '#FFFFFF' }}
                         className="w-7 h-7 rounded-[3px] flex items-center justify-center text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
                       >
-                        <Maximize2 size={14} strokeWidth={1.75} color="#FFFFFF" aria-hidden="true" />
+                        <Maximize2
+                          size={14}
+                          strokeWidth={1.75}
+                          color="#FFFFFF"
+                          aria-hidden="true"
+                        />
                       </button>
                     </div>
                   </div>

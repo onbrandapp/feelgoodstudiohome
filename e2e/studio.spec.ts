@@ -113,6 +113,13 @@ test.describe('FeelGood Studio E2E & Accessibility', () => {
     await page.getByRole('button', { name: /CH 05.*The Playbook/i }).click()
     await page.waitForTimeout(350)
 
+    // Verify upcoming bi-weekly publication calendar and disclaimer
+    await expect(
+      page.getByRole('region', { name: "What's Coming — Bi-Weekly Publication Calendar" }),
+    ).toBeVisible()
+    await expect(page.getByText('Machine Experience (MX)')).toBeVisible()
+    await expect(page.getByText(/Dates and topics are subject to change/i)).toBeVisible()
+
     // Axe WCAG 2.0/2.1 AA check on Reading Room
     const axeResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

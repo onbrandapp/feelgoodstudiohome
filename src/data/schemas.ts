@@ -169,3 +169,16 @@ export const JournalIssueSchema = z
       })
     }
   })
+
+export const UpcomingJournalIssueSchema = z.object({
+  issueNumber: z.number().int().positive(),
+  editionLabel: z.string().min(1),
+  isoDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'isoDate must be YYYY-MM-DD'),
+  dateLabel: z.string().min(6),
+  weekday: z.string().min(2),
+  monthShort: z.string().length(3),
+  day: z.string().regex(/^\d{2}$/),
+  year: z.string().regex(YEAR_REGEX),
+  topic: z.string().min(2),
+  accentColor: z.string().regex(HEX_COLOR_REGEX),
+})

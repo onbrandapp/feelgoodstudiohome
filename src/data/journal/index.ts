@@ -1,6 +1,11 @@
 import { issue01 } from './issue-01'
 import type { JournalIssue } from './types'
 
+export {
+  JOURNAL_SCHEDULE_DISCLAIMER,
+  UPCOMING_JOURNAL_SCHEDULE,
+  type UpcomingJournalIssue,
+} from './schedule'
 export type {
   JournalIssue,
   JournalMetricCallout,

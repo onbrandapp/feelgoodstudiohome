@@ -1,8 +1,9 @@
 import { track } from '@vercel/analytics'
 import { ArrowUpRight, BookOpen, Download } from 'lucide-react'
-import type { JournalIssue, JournalStatTone } from '../data/journal'
+import { UPCOMING_JOURNAL_SCHEDULE, type JournalIssue, type JournalStatTone } from '../data/journal'
 import { playSoundCue } from '../utils/sound'
 import { JournalPageCanvas } from './JournalPageCanvas'
+import { JournalScheduleCalendar } from './JournalScheduleCalendar'
 
 interface LatestIssueBandProps {
   issue: JournalIssue
@@ -176,6 +177,8 @@ export function LatestIssueBand({
             </div>
           </div>
         </div>
+
+        <JournalScheduleCalendar items={UPCOMING_JOURNAL_SCHEDULE} compact />
       </div>
     </section>
   )

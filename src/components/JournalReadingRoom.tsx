@@ -13,10 +13,16 @@ import {
   X,
 } from 'lucide-react'
 import { EASE_OUT_EXPO } from '../constants/motion'
-import type { JournalIssue, JournalPage, JournalStatTone } from '../data/journal'
+import {
+  UPCOMING_JOURNAL_SCHEDULE,
+  type JournalIssue,
+  type JournalPage,
+  type JournalStatTone,
+} from '../data/journal'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { playSoundCue } from '../utils/sound'
 import { JournalPageCanvas } from './JournalPageCanvas'
+import { JournalScheduleCalendar } from './JournalScheduleCalendar'
 
 interface JournalReadingRoomProps {
   issue: JournalIssue
@@ -572,6 +578,11 @@ export function JournalReadingRoom({
               </div>
             </div>
           </aside>
+        </div>
+
+        {/* Bi-Weekly Publication Calendar */}
+        <div className="mt-14 sm:mt-16 pt-12 border-t border-[#DEDEDE]">
+          <JournalScheduleCalendar items={UPCOMING_JOURNAL_SCHEDULE} />
         </div>
       </div>
 

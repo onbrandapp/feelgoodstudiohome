@@ -3,13 +3,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { imageSize } from 'image-size'
 import { GRID_TILES, PLACEHOLDER_ICON_SRC, PROJECT_REGISTRY } from '../src/data/gridData'
-import { JOURNAL_ISSUES } from '../src/data/journal'
+import { JOURNAL_ISSUES, UPCOMING_JOURNAL_SCHEDULE } from '../src/data/journal'
 import { PROJECT_META } from '../src/data/projectMeta'
 import {
   GridTileItemSchema,
   JournalIssueSchema,
   ProjectMetaRecordSchema,
   ProjectTileItemSchema,
+  UpcomingJournalIssueSchema,
 } from '../src/data/schemas'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -278,6 +279,17 @@ for (const issue of JOURNAL_ISSUES) {
         `Journal "${issue.slug}": PDF not yet placed at public${normalizePublicPath(issue.pdfUrl)} (using editorial preview fallback until imported)`,
       )
     }
+  }
+}
+
+for (const upcoming of UPCOMING_JOURNAL_SCHEDULE) {
+  const parsed = UpcomingJournalIssueSchema.safeParse(upcoming)
+  if (!parsed.success) {
+    errors.push(
+      `Upcoming Journal "${upcoming.editionLabel}": Schema validation failed:\n  ${parsed.error.issues
+        .map((i) => `${i.path.join('.')}: ${i.message}`)
+        .join('\n  ')}`,
+    )
   }
 }
 

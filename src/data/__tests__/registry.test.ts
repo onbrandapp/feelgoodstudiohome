@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { GRID_TILES, PROJECT_BY_SLUG, PROJECT_REGISTRY, PROJECT_TILES } from '../gridData'
-import { JOURNAL_ISSUES } from '../journal'
+import { JOURNAL_ISSUES, UPCOMING_JOURNAL_SCHEDULE } from '../journal'
 import { PROJECT_META } from '../projectMeta'
 import {
   GridTileItemSchema,
   JournalIssueSchema,
   ProjectMetaRecordSchema,
   ProjectTileItemSchema,
+  UpcomingJournalIssueSchema,
 } from '../schemas'
 
 describe('Modular Project Registry & Zod Schemas', () => {
@@ -75,10 +76,14 @@ describe('Modular Project Registry & Zod Schemas', () => {
     expect(result.success).toBe(false)
   })
 
-  it('validates all FeelGood Journal issues against JournalIssueSchema', () => {
+  it('validates all FeelGood Journal issues and upcoming schedule against Zod schemas', () => {
     expect(JOURNAL_ISSUES.length).toBeGreaterThanOrEqual(1)
     for (const issue of JOURNAL_ISSUES) {
       expect(() => JournalIssueSchema.parse(issue)).not.toThrow()
+    }
+    expect(UPCOMING_JOURNAL_SCHEDULE).toHaveLength(6)
+    for (const upcoming of UPCOMING_JOURNAL_SCHEDULE) {
+      expect(() => UpcomingJournalIssueSchema.parse(upcoming)).not.toThrow()
     }
   })
 })

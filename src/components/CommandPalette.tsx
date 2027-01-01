@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  BookOpen,
   Check,
   CornerDownLeft,
   Info,
@@ -14,17 +15,20 @@ import {
 } from 'lucide-react'
 import { EASE_OUT_EXPO } from '../constants/motion'
 import { PROJECT_DISCIPLINES, type ProjectDiscipline, type ProjectTileItem } from '../data/gridData'
+import type { JournalIssue } from '../data/journal'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { playSoundCue } from '../utils/sound'
 
 interface CommandPaletteProps {
   isOpen: boolean
   projects: ProjectTileItem[]
+  journalIssues: readonly JournalIssue[]
   viewMode: 'grid' | 'index'
   activeDiscipline: ProjectDiscipline | 'All'
   isSoundEnabled: boolean
   onClose: () => void
   onSelectProject: (projectId: string) => void
+  onSelectJournalIssue: (slug: string) => void
   onSelectDiscipline: (discipline: ProjectDiscipline | 'All') => void
   onSetViewMode: (mode: 'grid' | 'index') => void
   onOpenAbout: () => void
@@ -33,24 +37,26 @@ interface CommandPaletteProps {
 
 interface PaletteItem {
   id: string
-  group: 'Projects' | 'Filter by Discipline' | 'Studio Actions'
+  group: 'Projects' | 'FeelGood Journal' | 'Filter by Discipline' | 'Studio Actions'
   title: string
   subtitle?: string
   accentColor?: string
   imageSrc?: string
   isActive?: boolean
-  icon?: 'grid' | 'index' | 'about' | 'sound-on' | 'sound-off'
+  icon?: 'grid' | 'index' | 'about' | 'sound-on' | 'sound-off' | 'journal'
   onSelect: () => void
 }
 
 export function CommandPalette({
   isOpen,
   projects,
+  journalIssues,
   viewMode,
   activeDiscipline,
   isSoundEnabled,
   onClose,
   onSelectProject,
+  onSelectJournalIssue,
   onSelectDiscipline,
   onSetViewMode,
   onOpenAbout,
@@ -183,6 +189,35 @@ export function CommandPalette({
       },
     ]
 
+    const journalItems: PaletteItem[] = journalIssues
+      .filter((issue) => {
+        if (!q) return true
+        const haystack = [
+          'journal',
+          'magazine',
+          issue.editionLabel,
+          issue.title,
+          issue.subtitle,
+          issue.publishedDate,
+          ...issue.themes,
+        ]
+          .join(' ')
+          .toLowerCase()
+        return haystack.includes(q)
+      })
+      .map((issue) => ({
+        id: `journal-${issue.slug}`,
+        group: 'FeelGood Journal' as const,
+        title: `${issue.editionLabel} — ${issue.title}`,
+        subtitle: `${issue.publishedDate} · ${issue.pageCount} pp. · ${issue.themes.join(' · ')}`,
+        icon: 'journal' as const,
+        onSelect: () => {
+          playSoundCue('open')
+          onSelectJournalIssue(issue.slug)
+          onClose()
+        },
+      }))
+
     const actionItems = rawActions.filter(
       (item) =>
         !q ||
@@ -190,9 +225,10 @@ export function CommandPalette({
         (item.subtitle ?? '').toLowerCase().includes(q),
     )
 
-    return [...projectItems, ...disciplineItems, ...actionItems]
+    return [...projectItems, ...journalItems, ...disciplineItems, ...actionItems]
   }, [
     projects,
+    journalIssues,
     query,
     activeDiscipline,
     viewMode,
@@ -200,6 +236,7 @@ export function CommandPalette({
     onClose,
     onOpenAbout,
     onSelectDiscipline,
+    onSelectJournalIssue,
     onSelectProject,
     onSetViewMode,
     onToggleSound,
@@ -370,6 +407,13 @@ export function CommandPalette({
                                 />
                               ) : item.icon === 'about' ? (
                                 <Info
+                                  size={15}
+                                  strokeWidth={1.75}
+                                  color={isSelected ? '#FFFFFF' : '#0F1116'}
+                                  aria-hidden="true"
+                                />
+                              ) : item.icon === 'journal' ? (
+                                <BookOpen
                                   size={15}
                                   strokeWidth={1.75}
                                   color={isSelected ? '#FFFFFF' : '#0F1116'}

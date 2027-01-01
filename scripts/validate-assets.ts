@@ -3,9 +3,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { imageSize } from 'image-size'
 import { GRID_TILES, PLACEHOLDER_ICON_SRC, PROJECT_REGISTRY } from '../src/data/gridData'
+import { JOURNAL_ISSUES } from '../src/data/journal'
 import { PROJECT_META } from '../src/data/projectMeta'
 import {
   GridTileItemSchema,
+  JournalIssueSchema,
   ProjectMetaRecordSchema,
   ProjectTileItemSchema,
 } from '../src/data/schemas'
@@ -253,7 +255,33 @@ for (const project of PROJECT_REGISTRY) {
   }
 }
 
-// 4. Orphaned media check under public/projects, public/emblems, public/og-emblems
+// 4. Validate JOURNAL_ISSUES schema & optional media presence
+const seenJournalSlugs = new Set<string>()
+for (const issue of JOURNAL_ISSUES) {
+  const parsed = JournalIssueSchema.safeParse(issue)
+  if (!parsed.success) {
+    errors.push(
+      `Journal "${issue.slug}": Schema validation failed:\n  ${parsed.error.issues
+        .map((i) => `${i.path.join('.')}: ${i.message}`)
+        .join('\n  ')}`,
+    )
+  }
+  if (seenJournalSlugs.has(issue.slug)) {
+    errors.push(`JOURNAL_ISSUES: Duplicate issue slug "${issue.slug}"`)
+  }
+  seenJournalSlugs.add(issue.slug)
+
+  if (!isExternalUrl(issue.pdfUrl)) {
+    const pdfAbs = path.join(PUBLIC_DIR, normalizePublicPath(issue.pdfUrl).slice(1))
+    if (!fs.existsSync(pdfAbs)) {
+      warnings.push(
+        `Journal "${issue.slug}": PDF not yet placed at public${normalizePublicPath(issue.pdfUrl)} (using editorial preview fallback until imported)`,
+      )
+    }
+  }
+}
+
+// 5. Orphaned media check under public/projects, public/emblems, public/og-emblems
 for (const dirName of ['projects', 'emblems', 'og-emblems']) {
   const files = walkFiles(path.join(PUBLIC_DIR, dirName))
   for (const file of files) {

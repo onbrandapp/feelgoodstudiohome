@@ -5,6 +5,7 @@ let projectDetailChunkPromise: Promise<unknown> | null = null
 let drawerChunkPromise: Promise<unknown> | null = null
 let indexChunkPromise: Promise<unknown> | null = null
 let commandPaletteChunkPromise: Promise<unknown> | null = null
+let journalChunkPromise: Promise<unknown> | null = null
 
 export function preloadProjectDetailChunk(): void {
   if (!projectDetailChunkPromise) {
@@ -34,6 +35,14 @@ export function preloadCommandPaletteChunk(): void {
   if (!commandPaletteChunkPromise) {
     commandPaletteChunkPromise = import('../components/CommandPalette').catch(() => {
       commandPaletteChunkPromise = null
+    })
+  }
+}
+
+export function preloadJournalChunk(): void {
+  if (!journalChunkPromise) {
+    journalChunkPromise = import('../components/JournalReadingRoom').catch(() => {
+      journalChunkPromise = null
     })
   }
 }

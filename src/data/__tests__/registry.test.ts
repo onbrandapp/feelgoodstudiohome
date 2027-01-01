@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { GRID_TILES, PROJECT_BY_SLUG, PROJECT_REGISTRY, PROJECT_TILES } from '../gridData'
+import { JOURNAL_ISSUES } from '../journal'
 import { PROJECT_META } from '../projectMeta'
-import { GridTileItemSchema, ProjectMetaRecordSchema, ProjectTileItemSchema } from '../schemas'
+import {
+  GridTileItemSchema,
+  JournalIssueSchema,
+  ProjectMetaRecordSchema,
+  ProjectTileItemSchema,
+} from '../schemas'
 
 describe('Modular Project Registry & Zod Schemas', () => {
   it('contains 20 grid tiles with 8 FEEL GOOD letters and 12 projects', () => {
@@ -67,5 +73,12 @@ describe('Modular Project Registry & Zod Schemas', () => {
 
     const result = ProjectTileItemSchema.safeParse(invalid)
     expect(result.success).toBe(false)
+  })
+
+  it('validates all FeelGood Journal issues against JournalIssueSchema', () => {
+    expect(JOURNAL_ISSUES.length).toBeGreaterThanOrEqual(1)
+    for (const issue of JOURNAL_ISSUES) {
+      expect(() => JournalIssueSchema.parse(issue)).not.toThrow()
+    }
   })
 })

@@ -4,6 +4,7 @@ import { track } from '@vercel/analytics'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { GridTile } from './components/GridTile'
+import { LatestIssueBand } from './components/LatestIssueBand'
 import { StudioUtilityBar } from './components/StudioUtilityBar'
 import { DRAWER_SPRING } from './constants/motion'
 import {
@@ -13,7 +14,8 @@ import {
   STUDIO_FOOTER_LINKS,
   type ProjectDiscipline,
 } from './data/gridData'
-import { preloadCommandPaletteChunk, preloadIndexChunk } from './utils/preload'
+import { JOURNAL_BY_SLUG, JOURNAL_ISSUES, LATEST_JOURNAL_ISSUE } from './data/journal'
+import { preloadCommandPaletteChunk, preloadIndexChunk, preloadJournalChunk } from './utils/preload'
 import {
   buildRoutePath,
   DEFAULT_DOCUMENT_TITLE,
@@ -43,6 +45,12 @@ const StudioIndexView = lazy(() =>
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({
     default: m.CommandPalette,
+  })),
+)
+
+const JournalReadingRoom = lazy(() =>
+  import('./components/JournalReadingRoom').then((m) => ({
+    default: m.JournalReadingRoom,
   })),
 )
 
@@ -95,7 +103,7 @@ function pushRoute(nextState: RouteState) {
 
 function readInitialRoute(): RouteState {
   if (typeof window === 'undefined') {
-    return { isAboutOpen: false, activeProjectId: null }
+    return { isAboutOpen: false, activeProjectId: null, activeJournalSlug: null }
   }
   return parseRoute(window.location.pathname)
 }
@@ -107,6 +115,9 @@ export default function App() {
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(initialRoute.isAboutOpen)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(
     initialRoute.activeProjectId,
+  )
+  const [activeJournalSlug, setActiveJournalSlug] = useState<string | null>(
+    initialRoute.activeJournalSlug,
   )
   const [hasMountedProject, setHasMountedProject] = useState<boolean>(
     initialRoute.activeProjectId !== null,
@@ -131,6 +142,10 @@ export default function App() {
 
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const isMobile = useMediaQuery('(max-width: 767px)')
+
+  const activeJournalIssue = activeJournalSlug
+    ? (JOURNAL_BY_SLUG[activeJournalSlug] ?? LATEST_JOURNAL_ISSUE)
+    : null
 
   const activeProjectIndex = activeProjectId
     ? PROJECT_TILES.findIndex((p) => p.id === activeProjectId)
@@ -182,18 +197,50 @@ export default function App() {
       setHasMountedAbout(true)
       setIsAboutOpen(true)
       track('about_opened')
-      pushRoute({ isAboutOpen: true, activeProjectId })
+      pushRoute({ isAboutOpen: true, activeProjectId, activeJournalSlug })
     },
-    [activeProjectId, clearHoverTimer],
+    [activeProjectId, activeJournalSlug, clearHoverTimer],
   )
 
   const handleCloseAbout = useCallback(() => {
     setIsAboutOpen(false)
-    pushRoute({ isAboutOpen: false, activeProjectId })
+    pushRoute({ isAboutOpen: false, activeProjectId, activeJournalSlug })
     window.requestAnimationFrame(() => {
       lastFocusedTileRef.current?.focus({ preventScroll: true })
     })
-  }, [activeProjectId])
+  }, [activeProjectId, activeJournalSlug])
+
+  const handleOpenJournal = useCallback(
+    (slug: string = LATEST_JOURNAL_ISSUE.slug) => {
+      clearHoverTimer()
+      setHoveredProjectId(null)
+      setIsAboutOpen(false)
+      setActiveProjectId(null)
+      setIsLightboxOpen(false)
+      setActiveJournalSlug(slug)
+      pushRoute({ isAboutOpen: false, activeProjectId: null, activeJournalSlug: slug })
+      scrollToPageTop(shouldUseInstantScrollToTop() ? 'auto' : 'smooth')
+      setLiveAnnouncement('Opened FeelGood Journal reading room.')
+    },
+    [clearHoverTimer],
+  )
+
+  const handleCloseJournal = useCallback(() => {
+    setActiveJournalSlug(null)
+    pushRoute({ isAboutOpen: false, activeProjectId: null, activeJournalSlug: null })
+    scrollToPageTop('auto')
+    setLiveAnnouncement('Closed FeelGood Journal. Returned to portfolio grid.')
+  }, [])
+
+  const handleToggleJournalFromBar = useCallback(() => {
+    if (activeJournalSlug) {
+      playSoundCue('close')
+      handleCloseJournal()
+    } else {
+      playSoundCue('open')
+      handleOpenJournal(LATEST_JOURNAL_ISSUE.slug)
+    }
+  }, [activeJournalSlug, handleCloseJournal, handleOpenJournal])
 
   const handleSelectProjectFromGrid = useCallback(
     (projectId: string, trigger: HTMLElement | null) => {
@@ -204,16 +251,17 @@ export default function App() {
       if (activeProjectId === projectId) {
         setActiveProjectId(null)
         setIsLightboxOpen(false)
-        pushRoute({ isAboutOpen: false, activeProjectId: null })
+        pushRoute({ isAboutOpen: false, activeProjectId: null, activeJournalSlug: null })
         return
       }
 
       trigger?.blur()
       setIsAboutOpen(false)
+      setActiveJournalSlug(null)
       setHasMountedProject(true)
       shouldFocusDetailRef.current = true
       setActiveProjectId(projectId)
-      pushRoute({ isAboutOpen: false, activeProjectId: projectId })
+      pushRoute({ isAboutOpen: false, activeProjectId: projectId, activeJournalSlug: null })
 
       if (shouldUseInstantScrollToTop()) {
         scrollToPageTop('auto')
@@ -227,9 +275,10 @@ export default function App() {
     (projectId: string) => {
       clearHoverTimer()
       setHoveredProjectId(null)
+      setActiveJournalSlug(null)
       setHasMountedProject(true)
       setActiveProjectId(projectId)
-      pushRoute({ isAboutOpen: false, activeProjectId: projectId })
+      pushRoute({ isAboutOpen: false, activeProjectId: projectId, activeJournalSlug: null })
       if (window.scrollY > 8) {
         if (shouldUseInstantScrollToTop()) {
           scrollToPageTop('auto')
@@ -243,7 +292,7 @@ export default function App() {
   const handleCloseProject = useCallback(() => {
     setActiveProjectId(null)
     setIsLightboxOpen(false)
-    pushRoute({ isAboutOpen: false, activeProjectId: null })
+    pushRoute({ isAboutOpen: false, activeProjectId: null, activeJournalSlug: null })
     window.requestAnimationFrame(() => {
       lastFocusedTileRef.current?.focus({ preventScroll: true })
     })
@@ -302,10 +351,11 @@ export default function App() {
       clearHoverTimer()
       setHoveredProjectId(null)
       setIsAboutOpen(false)
+      setActiveJournalSlug(null)
       setHasMountedProject(true)
       shouldFocusDetailRef.current = true
       setActiveProjectId(projectId)
-      pushRoute({ isAboutOpen: false, activeProjectId: projectId })
+      pushRoute({ isAboutOpen: false, activeProjectId: projectId, activeJournalSlug: null })
       if (shouldUseInstantScrollToTop()) {
         scrollToPageTop('auto')
       }
@@ -337,7 +387,8 @@ export default function App() {
       }
       setIsAboutOpen(next.isAboutOpen)
       setActiveProjectId(next.activeProjectId)
-      if (next.activeProjectId && window.scrollY > 8) {
+      setActiveJournalSlug(next.activeJournalSlug)
+      if ((next.activeProjectId || next.activeJournalSlug) && window.scrollY > 8) {
         scrollToPageTop(shouldUseInstantScrollToTop() ? 'auto' : 'smooth')
       }
     }
@@ -350,12 +401,14 @@ export default function App() {
   useEffect(() => {
     if (isAboutOpen) {
       document.title = 'About — FeelGood Studio'
+    } else if (activeJournalIssue) {
+      document.title = `${activeJournalIssue.editionLabel}: ${activeJournalIssue.title} — FeelGood Journal`
     } else if (activeProject) {
       document.title = `${activeProject.title} — FeelGood Studio`
     } else {
       document.title = DEFAULT_DOCUMENT_TITLE
     }
-  }, [isAboutOpen, activeProject])
+  }, [isAboutOpen, activeJournalIssue, activeProject])
 
   // Track project views once per project switch
   useEffect(() => {
@@ -490,70 +543,96 @@ export default function App() {
             transition={DRAWER_SPRING}
             className="w-full"
           >
-            {hasMountedProject ? (
+            {activeJournalIssue ? (
               <Suspense fallback={null}>
-                <ProjectDetailSection
-                  project={activeProject}
-                  prevProject={prevProject}
-                  nextProject={nextProject}
+                <JournalReadingRoom
+                  issue={activeJournalIssue}
+                  issues={JOURNAL_ISSUES}
+                  isDesktop={isDesktop}
                   isAboutOpen={isAboutOpen}
                   isCommandOpen={isCommandOpen}
-                  enableSharedLayout={viewMode === 'grid' && isDesktop}
-                  sectionRef={projectDetailRef}
-                  headerRef={detailHeaderRef}
-                  onClose={handleCloseProject}
-                  onSelectProject={handleNavigateProject}
-                  onLightboxOpenChange={setIsLightboxOpen}
-                />
-              </Suspense>
-            ) : null}
-
-            {viewMode === 'index' ? (
-              <Suspense fallback={null}>
-                <StudioIndexView
-                  projects={PROJECT_TILES}
-                  activeProjectId={activeProjectId}
-                  activeDiscipline={activeDiscipline}
-                  onSelectDiscipline={handleSelectDiscipline}
-                  onSelectProject={handleSelectProjectFromGrid}
-                  onSwitchToGrid={() => handleSetViewMode('grid')}
+                  onSelectIssue={handleOpenJournal}
+                  onClose={handleCloseJournal}
                 />
               </Suspense>
             ) : (
-              <section
-                aria-label="FeelGood Studio portfolio grid"
-                onMouseLeave={handleGridMouseLeave}
-                className="grid w-full bg-[#E5E7EB] gap-px border-b border-[#E5E7EB] grid-cols-2 auto-rows-[minmax(185px,32dvh)] md:grid-cols-3 md:auto-rows-[minmax(240px,34dvh)] lg:grid-cols-5 lg:auto-rows-[50vh]"
-              >
-                {GRID_TILES.map((tile, index) => {
-                  const isProject = tile.type === 'project'
-                  const isActiveProject = isProject && activeProjectId === tile.id
-                  const isBlurredProject =
-                    isProject &&
-                    !isActiveProject &&
-                    hoveredProjectId !== null &&
-                    hoveredProjectId !== tile.id
-                  const isDimmedByFilter =
-                    isProject && activeDiscipline !== 'All' && tile.discipline !== activeDiscipline
-
-                  return (
-                    <GridTile
-                      key={tile.id}
-                      tile={tile}
-                      isAboveFold={index < 10}
-                      isBlurredProject={isBlurredProject}
-                      isDimmedByFilter={isDimmedByFilter}
-                      enableSharedLayout={viewMode === 'grid' && isDesktop}
-                      isActiveProject={isActiveProject}
+              <>
+                {hasMountedProject ? (
+                  <Suspense fallback={null}>
+                    <ProjectDetailSection
+                      project={activeProject}
+                      prevProject={prevProject}
+                      nextProject={nextProject}
                       isAboutOpen={isAboutOpen}
-                      onProjectHoverStart={handleProjectHoverStart}
-                      onProjectHoverEnd={handleProjectHoverEnd}
-                      onSelectLetter={handleSelectLetter}
-                      onSelectProject={handleSelectProjectFromGrid}
+                      isCommandOpen={isCommandOpen}
+                      enableSharedLayout={viewMode === 'grid' && isDesktop}
+                      sectionRef={projectDetailRef}
+                      headerRef={detailHeaderRef}
+                      onClose={handleCloseProject}
+                      onSelectProject={handleNavigateProject}
+                      onLightboxOpenChange={setIsLightboxOpen}
                     />
-                  )
-                })}
-              </section>
+                  </Suspense>
+                ) : null}
+
+                {viewMode === 'index' ? (
+                  <Suspense fallback={null}>
+                    <StudioIndexView
+                      projects={PROJECT_TILES}
+                      activeProjectId={activeProjectId}
+                      activeDiscipline={activeDiscipline}
+                      onSelectDiscipline={handleSelectDiscipline}
+                      onSelectProject={handleSelectProjectFromGrid}
+                      onSwitchToGrid={() => handleSetViewMode('grid')}
+                    />
+                  </Suspense>
+                ) : (
+                  <>
+                    <section
+                      aria-label="FeelGood Studio portfolio grid"
+                      onMouseLeave={handleGridMouseLeave}
+                      className="grid w-full bg-[#E5E7EB] gap-px border-b border-[#E5E7EB] grid-cols-2 auto-rows-[minmax(185px,32dvh)] md:grid-cols-3 md:auto-rows-[minmax(240px,34dvh)] lg:grid-cols-5 lg:auto-rows-[50vh]"
+                    >
+                      {GRID_TILES.map((tile, index) => {
+                        const isProject = tile.type === 'project'
+                        const isActiveProject = isProject && activeProjectId === tile.id
+                        const isBlurredProject =
+                          isProject &&
+                          !isActiveProject &&
+                          hoveredProjectId !== null &&
+                          hoveredProjectId !== tile.id
+                        const isDimmedByFilter =
+                          isProject &&
+                          activeDiscipline !== 'All' &&
+                          tile.discipline !== activeDiscipline
+
+                        return (
+                          <GridTile
+                            key={tile.id}
+                            tile={tile}
+                            isAboveFold={index < 10}
+                            isBlurredProject={isBlurredProject}
+                            isDimmedByFilter={isDimmedByFilter}
+                            enableSharedLayout={viewMode === 'grid' && isDesktop}
+                            isActiveProject={isActiveProject}
+                            isAboutOpen={isAboutOpen}
+                            onProjectHoverStart={handleProjectHoverStart}
+                            onProjectHoverEnd={handleProjectHoverEnd}
+                            onSelectLetter={handleSelectLetter}
+                            onSelectProject={handleSelectProjectFromGrid}
+                          />
+                        )
+                      })}
+                    </section>
+
+                    <LatestIssueBand
+                      issue={LATEST_JOURNAL_ISSUE}
+                      onOpenReadingRoom={handleOpenJournal}
+                      onPrefetchJournal={preloadJournalChunk}
+                    />
+                  </>
+                )}
+              </>
             )}
           </motion.main>
         </LayoutGroup>
@@ -561,9 +640,16 @@ export default function App() {
         <StudioUtilityBar
           viewMode={viewMode}
           activeDiscipline={activeDiscipline}
+          isJournalOpen={activeJournalIssue !== null}
           isSoundEnabled={soundEnabled}
           isHidden={isBackgroundInert}
-          onToggleViewMode={handleToggleViewMode}
+          onToggleViewMode={() => {
+            if (activeJournalIssue) {
+              handleCloseJournal()
+            }
+            handleToggleViewMode()
+          }}
+          onOpenJournal={handleToggleJournalFromBar}
           onClearDiscipline={() => {
             playSoundCue('snap')
             handleSelectDiscipline('All')
@@ -572,6 +658,7 @@ export default function App() {
           onOpenCommand={handleOpenCommand}
           onPrefetchIndex={preloadIndexChunk}
           onPrefetchCommand={preloadCommandPaletteChunk}
+          onPrefetchJournal={preloadJournalChunk}
         />
 
         {hasMountedAbout ? (
@@ -591,13 +678,20 @@ export default function App() {
             <CommandPalette
               isOpen={isCommandOpen}
               projects={PROJECT_TILES}
+              journalIssues={JOURNAL_ISSUES}
               viewMode={viewMode}
               activeDiscipline={activeDiscipline}
               isSoundEnabled={soundEnabled}
               onClose={handleCloseCommand}
               onSelectProject={handleSelectProjectFromCommand}
+              onSelectJournalIssue={handleOpenJournal}
               onSelectDiscipline={handleSelectDiscipline}
-              onSetViewMode={handleSetViewMode}
+              onSetViewMode={(mode) => {
+                if (activeJournalIssue) {
+                  handleCloseJournal()
+                }
+                handleSetViewMode(mode)
+              }}
               onOpenAbout={() => handleSelectLetter(null)}
               onToggleSound={handleToggleSound}
             />

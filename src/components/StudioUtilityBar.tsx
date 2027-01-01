@@ -1,30 +1,36 @@
-import { LayoutGrid, List, Volume2, VolumeX, X } from 'lucide-react'
+import { BookOpen, LayoutGrid, List, Volume2, VolumeX, X } from 'lucide-react'
 import type { ProjectDiscipline } from '../data/gridData'
 
 interface StudioUtilityBarProps {
   viewMode: 'grid' | 'index'
   activeDiscipline: ProjectDiscipline | 'All'
+  isJournalOpen: boolean
   isSoundEnabled: boolean
   isHidden: boolean
   onToggleViewMode: () => void
+  onOpenJournal: () => void
   onClearDiscipline: () => void
   onToggleSound: () => void
   onOpenCommand: () => void
   onPrefetchIndex?: () => void
   onPrefetchCommand?: () => void
+  onPrefetchJournal?: () => void
 }
 
 export function StudioUtilityBar({
   viewMode,
   activeDiscipline,
+  isJournalOpen,
   isSoundEnabled,
   isHidden,
   onToggleViewMode,
+  onOpenJournal,
   onClearDiscipline,
   onToggleSound,
   onOpenCommand,
   onPrefetchIndex,
   onPrefetchCommand,
+  onPrefetchJournal,
 }: StudioUtilityBarProps) {
   if (isHidden) return null
 
@@ -49,6 +55,26 @@ export function StudioUtilityBar({
           <X size={12} strokeWidth={2.2} color="#0F1116" aria-hidden="true" />
         </button>
       ) : null}
+
+      <button
+        type="button"
+        onClick={onOpenJournal}
+        onPointerEnter={onPrefetchJournal}
+        onFocus={onPrefetchJournal}
+        aria-pressed={isJournalOpen}
+        aria-label={
+          isJournalOpen ? 'Journal — Return to portfolio grid' : 'Journal — Open FeelGood Journal'
+        }
+        title="FeelGood Journal"
+        style={{
+          backgroundColor: isJournalOpen ? '#FFEA00' : undefined,
+          color: '#0F1116',
+        }}
+        className="px-2.5 sm:px-3 h-9 flex items-center gap-1.5 border-r border-[#DEDEDE] text-[#0F1116] hover:bg-[#F9F7F7] transition-colors cursor-pointer font-sans text-[11px] font-semibold tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00AEFF]"
+      >
+        <BookOpen size={13} strokeWidth={1.9} color="#0F1116" aria-hidden="true" />
+        <span className="text-[#0F1116]">Journal</span>
+      </button>
 
       <button
         type="button"

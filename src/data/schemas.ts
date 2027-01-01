@@ -107,3 +107,65 @@ export const ProjectMetaRecordSchema = z.object({
   ogEmblemPath: z.string().startsWith('/og-emblems/'),
   liveUrl: z.string().url(),
 })
+
+export const JournalMetricCalloutSchema = z.object({
+  value: z.string().min(1),
+  label: z.string().min(2),
+  citation: z.string().min(4),
+  tone: z.enum(['crimson', 'gold', 'blue', 'ink']),
+})
+
+export const JournalTocEntrySchema = z.object({
+  section: z.string().min(1),
+  title: z.string().min(2),
+  page: z.number().int().positive(),
+})
+
+export const JournalPageSchema = z.object({
+  pageNumber: z.number().int().positive(),
+  section: z.string().min(1),
+  title: z.string().min(2),
+  summary: z.string().min(10),
+  imageSrc: z.string().startsWith('/magazine/'),
+  alt: z.string().min(5),
+})
+
+export const JournalIssueSchema = z
+  .object({
+    id: z.string().regex(/^journal-[a-z0-9-]+$/),
+    slug: z.string().regex(SLUG_REGEX),
+    issueNumber: z.number().int().positive(),
+    editionLabel: z.string().min(1),
+    publishedDate: z.string().min(4),
+    cadence: z.string().min(2),
+    title: z.string().min(2),
+    subtitle: z.string().min(4),
+    themes: z.array(z.string().min(1)).min(1),
+    pageCount: z.number().int().positive(),
+    readingTime: z.string().min(2),
+    trimSize: z.string().min(2),
+    accentColor: z.string().regex(HEX_COLOR_REGEX),
+    secondaryAccentColor: z.string().regex(HEX_COLOR_REGEX),
+    pdfUrl: z.string().min(1),
+    pdfFileName: z.string().endsWith('.pdf'),
+    coverImageSrc: z.string().startsWith('/magazine/'),
+    coverImageAlt: z.string().min(5),
+    executiveThesis: z.string().min(40),
+    pullQuote: z.object({
+      text: z.string().min(10),
+      attribution: z.string().min(2),
+    }),
+    editorialNote: z.string().min(10),
+    highlights: z.array(JournalMetricCalloutSchema).min(1),
+    tableOfContents: z.array(JournalTocEntrySchema).min(1),
+    pages: z.array(JournalPageSchema).min(1),
+  })
+  .superRefine((issue, ctx) => {
+    if (issue.pages.length !== issue.pageCount) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['pages'],
+        message: `pages.length (${issue.pages.length}) must match pageCount (${issue.pageCount})`,
+      })
+    }
+  })

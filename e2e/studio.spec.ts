@@ -88,4 +88,39 @@ test.describe('FeelGood Studio E2E & Accessibility', () => {
       page.getByRole('region', { name: 'FeelGood Studio editorial index' }),
     ).toBeVisible()
   })
+
+  test('opens FeelGood Journal Reading Room, navigates spreads, jumps via TOC, and passes axe check', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    await expect(
+      page.getByRole('region', { name: 'FeelGood Journal — Latest Issue' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: /Open Reading Room/i }).click()
+
+    await expect(page).toHaveURL(/\/magazine\/issue-01$/)
+    await expect(page.getByRole('region', { name: 'FeelGood Journal reading room' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Does AI Make Us Less Intelligent?', level: 1 }),
+    ).toBeVisible()
+
+    // Navigate to next spread via Next button
+    await page.getByRole('button', { name: 'Next spread' }).click()
+    await expect(page.getByText(/Executive Summary & Core Thesis/i).first()).toBeVisible()
+
+    // Jump to Chapter 05 via Table of Contents and let spread transition settle
+    await page.getByRole('button', { name: /CH 05.*The Playbook/i }).click()
+    await page.waitForTimeout(350)
+
+    // Axe WCAG 2.0/2.1 AA check on Reading Room
+    const axeResults = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    expect(axeResults.violations).toEqual([])
+
+    // Return to grid
+    await page.getByRole('button', { name: 'FG — Return to FeelGood Studio grid' }).click()
+    await expect(page).toHaveURL(/\/$/)
+  })
 })

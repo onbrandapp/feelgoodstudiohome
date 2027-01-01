@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "validate": "tsx scripts/validate-assets.ts",
+    "magazine:render": "tsx scripts/render-magazine-pages.ts",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -46,6 +47,7 @@
     "globals": "^17.15.1",
     "image-size": "^2.4.0",
     "jsdom": "^26.1.0",
+    "pdfjs-dist": "^4.10.38",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.1.7",
     "tsx": "^4.23.18",
